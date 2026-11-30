@@ -16,3 +16,4 @@ As decisões 0001–0007 vêm do boilerplate e valem para todo projeto criado a 
 | 0007 | Agentes de IA: AGENTS.md e .agents/ como fonte única (Claude e Codex) | aceito |
 | 0008 | Este serviço é o app de passivo da arquitetura Glina | aceito |
 | 0009 | Migrations fora do git; o agente nunca roda makemigrations nem migrate | aceito |
+| 0010 | Chave primária sempre UUID, toda rota protegida e Swagger desde o começo | aceito |

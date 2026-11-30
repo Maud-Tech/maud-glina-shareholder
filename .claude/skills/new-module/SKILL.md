@@ -24,7 +24,7 @@ src/maud/modules/<modulo>/
     api.py               # fachada: docstring padrão, vazia até alguém precisar
     router.py            # Router(tags=["<modulo>"])
     routes.py            # importa os endpoints das slices (vazio até a 1ª rota)
-    models.py            # docstring: "Só este módulo escreve nestas tabelas."
+    models.py            # docstring: "Só este módulo escreve nestas tabelas."; todo model com id UUID (ADR 0010)
     admin.py             # só se houver model; somente leitura
     domain/__init__.py
     features/__init__.py

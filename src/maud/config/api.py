@@ -1,5 +1,6 @@
 """Monta a API pública: um router por módulo, autenticação e tradução de erros de domínio."""
 
+from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
 from ninja.operation import Operation
@@ -29,7 +30,11 @@ api = MaudApi(
         "É com ele que a Glina fala, passando pelo porteiro."
     ),
     urls_namespace="api-v1",
+    # Toda rota exige chave (ADR 0010). Rota sem autenticação não existe: o teste de arquitetura
+    # tests/architecture/test_security.py recusa.
     auth=ApiKey(),
+    # Swagger em /api/v1/docs e o schema em /api/v1/openapi.json: só com login de staff do admin.
+    docs_decorator=staff_member_required,
 )
 
 api.add_router("/example", example_routes.router)

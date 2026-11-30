@@ -46,7 +46,7 @@ Convenção de nomes: a entrada é uma dataclass `<Acao>Command` (comando) ou `<
 6. Devolver o schema de saída.
 
 ## 5. Ligar
-- Endpoint: no `endpoint.py`, `from maud.modules.<módulo>.router import router` e `@router.post(...)` / `@router.get(...)` direto; em `src/maud/modules/<módulo>/routes.py`, uma linha importando o endpoint (e o módulo em `config/api.py` se for o primeiro).
+- Endpoint: no `endpoint.py`, `from maud.modules.<módulo>.router import router` e `@router.post(...)` / `@router.get(...)` direto; em `src/maud/modules/<módulo>/routes.py`, uma linha importando o endpoint (e o módulo em `config/api.py` se for o primeiro). A rota herda a autenticação da API: nunca `auth=None` (ADR 0010); ela aparece sozinha no Swagger (`/api/v1/docs`, login de staff).
 - Job: exponha em `src/maud/modules/<módulo>/jobs.py` e agende em `src/maud/jobs/schedule.py`.
 - Fachada: se outro módulo precisa, exponha em `api.py` (mudança de contrato: avise o humano).
 - Atualize a lista de slices no `AGENTS.md` do módulo (1 linha).

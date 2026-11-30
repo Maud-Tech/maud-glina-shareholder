@@ -87,6 +87,8 @@ Antes de dizer que terminou: **`uv run python scripts/check.py` termina com "Tud
 9. **Uma slice por tarefa.** Feature nova: skill `new-feature` (cenários antes de código).
 10. **Todo nome em inglês; português só em texto livre** (seção abaixo e [ADR 0003](docs/adr/0003-language.md)).
 11. Nada de `datetime.now()` em regra de negócio: use `get_clock().now()`.
+12. **Chave primária sempre UUID, id sequencial nunca** ([ADR 0010](docs/adr/0010-uuid-keys-and-protected-routes.md)): `id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` em todo model. O teste de arquitetura recusa.
+13. **Toda rota exige autenticação** (ADR 0010): a API exige chave, o Swagger (`/api/v1/docs`) exige login de staff. Nunca `auth=None`. Rota pública só com motivo em `PUBLIC_PATHS` (`tests/architecture/test_security.py`).
 
 ## Nomenclatura (ADR 0003)
 

@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-11-30 · projeto · chave UUID sempre, toda rota protegida e Swagger com login
+- **O que mudou:** regra escrita no [ADR 0010](adr/0010-uuid-keys-and-protected-routes.md) e no AGENTS: toda tabela com chave primária UUID (nunca sequencial); toda rota da API exige chave; Swagger em `/api/v1/docs` e schema em `/api/v1/openapi.json` só com login de staff do admin. Testes de arquitetura travam as três coisas. `docs/contracts/openapi.json` regerado.
+- **Por quê:** pedido do Walter: nada de id sequencial no passivo, Swagger desde já e autenticação protegendo todas as rotas.
+- **Pendente / atenção:** as tabelas internas do Django (usuário, grupo, permissão, log do admin) continuam com id inteiro. Para ver o Swagger, entrar antes no `/admin/` com usuário staff.
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-30 · policies, holders · tabelas dos participantes do passivo
 - **O que mudou:** módulos `policies` (apólice no passivo, ligada à apólice da gestão pelo `management_policy_id`) e `holders` (titular com UUID opaco e imutável, tipo Glina/cliente/conta técnica e referência externa da Glina, obrigatória e única; relação titular × apólice com início, término e status ativo/suspenso/encerrado). As regras ficam no `domain/` e se repetem como constraints no banco. Admin só leitura.
 - **Por quê:** tarefa "Controle de passivo": criação do app e das tabelas dos participantes do passivo.
