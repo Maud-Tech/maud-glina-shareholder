@@ -9,7 +9,7 @@ esquecida, é uma porta aberta. E o contrato da API precisa estar visível para 
 primeira rota, não no fim.
 
 ## Decisão
-- **Toda tabela do projeto tem chave primária UUID** (`UUIDField(primary_key=True, default=uuid.uuid4, editable=False)`). Id sequencial nunca. Vale para os models de `maud.*`; as tabelas internas do Django (usuário, grupo, permissão, log do admin) seguem as do Django.
+- **Toda tabela do projeto tem chave primária UUID** (`UUIDField(primary_key=True, default=uuid.uuid4, editable=False)`). Id sequencial nunca. Vale para os models de `maud.*`, inclusive o usuário do admin (`shared.User`, `AUTH_USER_MODEL`). As tabelas internas do Django (grupo, permissão, log do admin) e as de ligação que ele cria seguem as do Django.
 - **Toda rota da API exige autenticação** (`auth=ApiKey()` no `NinjaAPI`). Nenhuma rota com `auth=None`.
 - **Swagger desde já:** `/api/v1/docs` (tela) e `/api/v1/openapi.json` (schema), só com login de staff do admin. Para testar rota pela tela, o botão "Authorize" recebe a chave.
 - Fora da API e do admin, rota pública só com motivo escrito em `PUBLIC_PATHS` (hoje só `health`).

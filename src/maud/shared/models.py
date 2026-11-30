@@ -2,6 +2,7 @@
 
 import uuid
 
+from django.contrib.auth.models import AbstractUser
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
@@ -50,3 +51,17 @@ class OutboxEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.event_type} {self.aggregate_type}:{self.aggregate_id}"
+
+
+class User(AbstractUser):
+    """Usuário do admin com chave UUID (ADR 0010: id sequencial nunca).
+
+    Igual ao usuário do Django em tudo, menos o `id`. As tabelas de grupos e permissões do
+    usuário e as internas do Django (permissão, grupo, log do admin) seguem as do Django.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    class Meta(AbstractUser.Meta):
+        verbose_name = "usuário"
+        verbose_name_plural = "usuários"

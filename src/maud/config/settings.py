@@ -104,6 +104,8 @@ DATABASES = {
     }
 }
 
+# Usuário com chave UUID (ADR 0010). Trocar depois do primeiro migrate exige banco novo.
+AUTH_USER_MODEL = "shared.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LANGUAGE_CODE = "pt-br"

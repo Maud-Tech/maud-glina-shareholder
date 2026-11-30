@@ -11,6 +11,7 @@ Base de todos os módulos. **Não importa nenhum módulo de negócio.** Mudança
 - `outbox.py`: `publish(...)` (dentro de transação), `claim_batch`/`mark_sent`/`mark_failed`
 - `db.py`: `@append_only` marca o model de ledger; `apply_protections` cria a função e os triggers a cada `migrate` (ligado ao `post_migrate` no `apps.py`)
 - `http.py`: autenticação por X-Api-Key (provisória)
+- `models.py`: `IdempotencyRecord`, `OutboxEvent` e `User` (usuário do admin com chave UUID, `AUTH_USER_MODEL = "shared.User"`, ADR 0010); `admin.py` cadastra o usuário como o do Django
 - `testing.py`: `ApiClient` para testes (fixture `api` no `conftest.py` da raiz)
 
 ## Invariantes

@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-11-30 · shared · usuário do admin com chave UUID
+- **O que mudou:** `shared.User` (igual ao do Django, com `id` UUID) e `AUTH_USER_MODEL = "shared.User"`. O teste de UUID passou a cobrir o usuário; ficam de fora só as tabelas internas do Django (grupo, permissão, log do admin) e as de ligação que ele cria.
+- **Por quê:** ADR 0010, id sequencial nunca; trocado antes de o passivo ir para produção (depois exigiria banco novo).
+- **Pendente / atenção:** **banco de desenvolvimento do passivo precisa ser recriado**: apagar as migrations locais, apagar o banco, gerar e aplicar de novo, e criar o superusuário de novo.
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-30 · projeto · chave UUID sempre, toda rota protegida e Swagger com login
 - **O que mudou:** regra escrita no [ADR 0010](adr/0010-uuid-keys-and-protected-routes.md) e no AGENTS: toda tabela com chave primária UUID (nunca sequencial); toda rota da API exige chave; Swagger em `/api/v1/docs` e schema em `/api/v1/openapi.json` só com login de staff do admin. Testes de arquitetura travam as três coisas. `docs/contracts/openapi.json` regerado.
 - **Por quê:** pedido do Walter: nada de id sequencial no passivo, Swagger desde já e autenticação protegendo todas as rotas.

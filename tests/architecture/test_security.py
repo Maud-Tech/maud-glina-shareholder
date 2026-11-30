@@ -6,7 +6,7 @@ Rota pública só a da lista PUBLIC_PATHS, cada uma com o motivo.
 import re
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.test import Client
 from django.urls import URLPattern, URLResolver, get_resolver
 
@@ -60,7 +60,7 @@ def test_swagger_without_login_redirects_to_admin_login(url: str) -> None:
 @pytest.mark.parametrize("url", DOCS_URLS)
 def test_swagger_opens_for_staff(url: str) -> None:
     client = Client()
-    client.force_login(User.objects.create_user("staff", is_staff=True))
+    client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
 
     assert client.get(url).status_code == 200
 
