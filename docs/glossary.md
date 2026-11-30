@@ -4,15 +4,21 @@ Fonte única dos termos. **Todo nome no código é em inglês** (arquivos, class
 
 ## Termos do negócio
 
-Os nomes em inglês ainda **não foram escolhidos**: escolha com o time e preencha a coluna "Código" antes de criar o primeiro módulo. As definições abaixo são só o que o desenho da arquitetura diz.
+Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: escolha com o time e preencha antes de usar no código.
 
 | Português (negócio) | Código | Definição |
 |---|---|---|
 | App de passivo | este app (`maud-glina-shareholder`) | Sabe de quem é cada pedaço. É com ele que a Glina fala. |
 | App de gestão | `maud-glina-management` | Sabe o que existe e quanto vale. Este app só lê dele. |
 | Porteiro | `maud-glina-api` | A única porta pública da Maud. Repassa as chamadas da Glina para este app. |
-| Cliente | _a definir_ | Dono de pedaços. |
-| Apólice | _a definir_ | Tem pedaços e um total conferido. Congela se o total conferido cair. |
+| Titular | `Holder` | Quem pode ter pedaços: Glina, cliente ou conta técnica. Nasce quando alguém se cadastra na Glina. Identificado por um UUID opaco e imutável (`Holder.id`). |
+| Tipo de titular | `HolderType` (`GLINA`, `CLIENT`, `TECHNICAL_ACCOUNT`) | Glina, cliente ou conta técnica. |
+| Referência externa | `external_reference` | O id que a Glina usa para o titular. Sempre existe e não se repete. |
+| Relação titular × apólice | `HolderPolicy` | Vínculo de um titular com uma apólice: início, término e status. |
+| Status da relação | `HolderPolicyStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`) | Ativo, suspenso ou encerrado. Encerrado sempre tem data de término. |
+| Cliente | `HolderType.CLIENT` | Titular do tipo cliente. Dono de pedaços. |
+| Apólice | `Policy` | Tem pedaços e um total conferido. Congela se o total conferido cair. O cadastro é do app de gestão; aqui fica a ligação pelo identificador de lá. |
+| Identificador da apólice na gestão | `management_policy_id` | UUID da apólice no app de gestão, lido pela API de leitura dela. |
 | Pedaço | _a definir_ | Tem um dono e um estado. A soma dos pedaços tem de ser igual ao total conferido. |
 | Reserva | _a definir_ | Pedaços separados para um cliente antes da confirmação. Expira. |
 | Negócio | _a definir_ | _a definir com o time_ |

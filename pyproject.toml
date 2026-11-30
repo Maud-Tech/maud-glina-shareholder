@@ -89,6 +89,8 @@ layers = [
     "maud.jobs",
     "maud.integration",
     "maud.modules.example",
+    "maud.modules.holders",
+    "maud.modules.policies",
     "maud.shared",
 ]
 
@@ -97,6 +99,8 @@ name = "domain/ é puro: não importa Django nem Ninja"
 type = "forbidden"
 source_modules = [
     "maud.modules.example.domain",
+    "maud.modules.holders.domain",
+    "maud.modules.policies.domain",
 ]
 forbidden_modules = ["django", "ninja", "psycopg"]
 
@@ -105,13 +109,27 @@ forbidden_modules = ["django", "ninja", "psycopg"]
 [[tool.importlinter.contracts]]
 name = "Internas de example são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.integration"]
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.holders", "maud.modules.policies"]
 forbidden_modules = ["maud.modules.example.features", "maud.modules.example.domain", "maud.modules.example.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Internas de policies são privadas"
+type = "forbidden"
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.holders"]
+forbidden_modules = ["maud.modules.policies.features", "maud.modules.policies.domain", "maud.modules.policies.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Internas de holders são privadas"
+type = "forbidden"
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.policies"]
+forbidden_modules = ["maud.modules.holders.features", "maud.modules.holders.domain", "maud.modules.holders.models"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "Internas de integration são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.modules.example"]
+source_modules = ["maud.config", "maud.jobs", "maud.modules.example", "maud.modules.holders", "maud.modules.policies"]
 forbidden_modules = ["maud.integration.features", "maud.integration.adapters"]
 allow_indirect_imports = true

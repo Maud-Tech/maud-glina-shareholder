@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-11-30 · policies, holders · tabelas dos participantes do passivo
+- **O que mudou:** módulos `policies` (apólice no passivo, ligada à apólice da gestão pelo `management_policy_id`) e `holders` (titular com UUID opaco e imutável, tipo Glina/cliente/conta técnica e referência externa da Glina, obrigatória e única; relação titular × apólice com início, término e status ativo/suspenso/encerrado). As regras ficam no `domain/` e se repetem como constraints no banco. Admin só leitura.
+- **Por quê:** tarefa "Controle de passivo": criação do app e das tabelas dos participantes do passivo.
+- **Pendente / atenção:** **gerar e aplicar as migrations** de `policies` e `holders` (`makemigrations policies holders` + `migrate`). Ainda sem slices: cadastrar titular (quando alguém se cadastra na Glina), registrar a apólice lida da gestão, vincular, suspender e encerrar. Tamanho máximo da referência externa (255) escolhido sem combinar com a Glina.
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-30 · projeto · app de passivo passa a se chamar maud-glina-shareholder
 - **O que mudou:** o repositório, o pacote (`pyproject.toml`) e o banco passam de `liability` para `shareholder` (`maud-glina-shareholder`, `maud_glina_shareholder`). O ADR 0008 virou `0008-shareholder-app.md`. Porteiro e gestão atualizaram a referência. Em português continua "app de passivo".
 - **Por quê:** pedido do Walter: o nome do app é Shareholder.

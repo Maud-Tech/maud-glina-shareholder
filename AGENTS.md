@@ -13,7 +13,7 @@ Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-shareholder` 
 - **Um dono por pedaço.** Só reserva ou vende enquanto vendidos + reservados ≤ total conferido pela gestão, e grava a versão usada.
 - **Nada se corrige sozinho.** Se o total conferido cai, a apólice congela e vira item de conferência.
 
-**Situação:** estrutura inicial. Ainda não há módulo de negócio, só o `example` do boilerplate.
+**Situação:** módulos `policies` e `holders` com as tabelas (titular, tipo, referência externa, relação titular × apólice), ainda sem slices nem rotas.
 
 ## Mapa (monolito modular; cada pasta tem seu AGENTS.md)
 
@@ -25,9 +25,11 @@ Camadas, de baixo para cima. Um módulo **só importa módulos abaixo dele** e *
 | # | Pasta | Responsável por |
 |---|---|---|
 | 1 | `shared/` | Núcleo: Money, Shares, clock, erros, idempotência, outbox, proteções de banco |
-| 2 | `modules/example/` | **Demonstração** (não é negócio): a forma de um módulo e das slices de referência. Apagar quando existir um módulo real |
-| 3 | `integration/` | Bordas: adapters de parceiros e entrega do outbox (webhook) |
-| 4 | `jobs/`, `config/` | Entrypoints: Worker (agenda) e API/URLs |
+| 2 | `modules/policies/` | Apólice do lado do passivo: uma linha por apólice, com o identificador dela no app de gestão |
+| 3 | `modules/holders/` | Titulares (Glina, cliente, conta técnica) e a relação deles com as apólices |
+| 4 | `modules/example/` | **Demonstração** (não é negócio): a forma de um módulo e das slices de referência. Apagar quando existir um módulo real |
+| 5 | `integration/` | Bordas: adapters de parceiros e entrega do outbox (webhook) |
+| 6 | `jobs/`, `config/` | Entrypoints: Worker (agenda) e API/URLs |
 
 Módulo novo entra nesta tabela, entre `shared/` e `integration/`, na ordem de dependência (skill `new-module`).
 

@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     "ninja",
     # Módulos, de baixo para cima (mesma ordem das camadas do import-linter).
     "maud.shared",
+    "maud.modules.policies",
+    "maud.modules.holders",
     "maud.modules.example",
     "maud.jobs",
 ]
