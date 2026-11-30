@@ -1,8 +1,8 @@
-"""Regras puras do titular e da relação dele com as apólices. Sem Django, sem banco.
+"""Regras puras da relação do titular com as apólices. Sem Django, sem banco.
 
-Todo titular nasce quando alguém se cadastra na Glina, por isso a referência externa (o id que a
-Glina usa) sempre existe e não se repete. A relação titular × apólice tem início, término e status;
-o banco repete as mesmas regras em constraints (models.py).
+O titular aponta para o cliente (módulo `customers`), que guarda a referência da Glina.
+A relação titular × apólice tem início, término e status; o banco repete as mesmas regras em
+constraints (models.py).
 """
 
 from dataclasses import dataclass
@@ -10,14 +10,6 @@ from datetime import date
 from enum import StrEnum
 
 from maud.shared.errors import DomainError
-
-MAX_EXTERNAL_REFERENCE_LENGTH = 255
-
-
-class HolderType(StrEnum):
-    GLINA = "GLINA"
-    CLIENT = "CLIENT"
-    TECHNICAL_ACCOUNT = "TECHNICAL_ACCOUNT"
 
 
 class HolderPolicyStatus(StrEnum):
@@ -33,21 +25,6 @@ class HolderPolicyPeriod:
     start_date: date
     end_date: date | None
     status: HolderPolicyStatus
-
-
-def validate_external_reference(raw: str) -> str:
-    """Referência externa sem espaços nas pontas. Obrigatória e com tamanho máximo."""
-    clean = raw.strip()
-    if not clean:
-        raise DomainError(
-            "A referência externa da Glina é obrigatória.", code="external_reference_required"
-        )
-    if len(clean) > MAX_EXTERNAL_REFERENCE_LENGTH:
-        raise DomainError(
-            f"A referência externa passa de {MAX_EXTERNAL_REFERENCE_LENGTH} caracteres.",
-            code="external_reference_too_long",
-        )
-    return clean
 
 
 def validate_holder_policy_period(

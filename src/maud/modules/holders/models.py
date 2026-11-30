@@ -1,4 +1,4 @@
-"""Titulares e a relação deles com as apólices. Só este módulo escreve nestas tabelas.
+"""Titulares (ligados ao cliente) e a relação deles com as apólices. Só este módulo escreve aqui.
 
 As regras de domain/holder.py se repetem aqui como constraints, para o banco recusar o que a
 slice deixasse passar por engano.
@@ -9,41 +9,29 @@ import uuid
 from django.db import models
 from django.db.models import F, Q
 
-from maud.modules.holders.domain.holder import HolderPolicyStatus, HolderType
+from maud.modules.holders.domain.holder import HolderPolicyStatus
 
 OPEN_STATUSES = [HolderPolicyStatus.ACTIVE.value, HolderPolicyStatus.SUSPENDED.value]
 
 
 class Holder(models.Model):
-    """Titular: Glina, cliente ou conta técnica. Nasce quando alguém se cadastra na Glina."""
-
-    class Type(models.TextChoices):
-        GLINA = HolderType.GLINA.value, "Glina"
-        CLIENT = HolderType.CLIENT.value, "Cliente"
-        TECHNICAL_ACCOUNT = HolderType.TECHNICAL_ACCOUNT.value, "Conta técnica"
+    """Titular: quem pode ter pedaços. Por enquanto, sempre ligado a um cliente da Glina."""
 
     # Identificador opaco e imutável: gerado aqui, nunca editado, sem significado de negócio.
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    holder_type = models.CharField(max_length=20, choices=Type.choices)
-    # O id que a Glina usa para esse titular. Sempre existe e não se repete.
-    external_reference = models.CharField(max_length=255, unique=True)
+    # Um titular por cliente. Outros tipos de titular (a Glina, conta técnica) ficam para depois.
+    customer = models.OneToOneField(
+        "customers.Customer", on_delete=models.PROTECT, related_name="holder"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "titular"
         verbose_name_plural = "titulares"
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(holder_type__in=[choice.value for choice in HolderType]),
-                name="ck_holder_type_valid",
-            ),
-            models.CheckConstraint(
-                condition=~Q(external_reference=""), name="ck_holder_external_reference_required"
-            ),
-        ]
 
     def __str__(self) -> str:
-        return f"{self.get_holder_type_display()} {self.external_reference}"
+        return f"Titular {self.customer}"
 
 
 class HolderPolicy(models.Model):

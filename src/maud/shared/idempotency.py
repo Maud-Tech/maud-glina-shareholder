@@ -61,5 +61,5 @@ def run_idempotent[T: BaseModel](
 
         result = operation()
         record.response = result.model_dump(mode="json")
-        record.save(update_fields=["response"])
+        record.save(update_fields=["response", "updated_at"])
         return result

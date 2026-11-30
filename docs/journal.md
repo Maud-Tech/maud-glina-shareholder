@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-11-30 · customers, holders · cliente com só a referência da Glina; created_at e updated_at em toda tabela
+- **O que mudou:** módulo `customers` (`Customer`: só `external_reference`, obrigatória e única; nenhum dado pessoal). `Holder` perdeu tipo e referência externa: agora tem só o link para o cliente (um titular por cliente). Toda tabela de `maud.*` ganhou `created_at` e `updated_at`, com teste de arquitetura; outbox e idempotência gravam o `updated_at` junto.
+- **Por quê:** decisões do Walter: da Glina só o id do cliente; o titular aponta para o cliente; os outros tipos de titular (a Glina, conta técnica) ficam para depois.
+- **Pendente / atenção:** **gerar e aplicar as migrations de novo** (`customers` nova; `holders`, `policies`, `shared` e `example` mudaram). Se o titular antigo tiver linhas no banco local, o `makemigrations` pede valor para o `customer`: mais simples apagar as migrations locais e recriar o banco.
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-30 · shared · usuário do admin com chave UUID
 - **O que mudou:** `shared.User` (igual ao do Django, com `id` UUID) e `AUTH_USER_MODEL = "shared.User"`. O teste de UUID passou a cobrir o usuário; ficam de fora só as tabelas internas do Django (grupo, permissão, log do admin) e as de ligação que ele cria.
 - **Por quê:** ADR 0010, id sequencial nunca; trocado antes de o passivo ir para produção (depois exigiria banco novo).

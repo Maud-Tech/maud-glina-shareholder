@@ -19,13 +19,12 @@ class ReadOnlyAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
 
 @admin.register(Holder)
 class HolderAdmin(ReadOnlyAdmin):
-    list_display = ("external_reference", "holder_type", "id", "created_at")
-    list_filter = ("holder_type",)
-    search_fields = ("external_reference", "id")
+    list_display = ("id", "customer", "created_at", "updated_at")
+    search_fields = ("customer__external_reference", "id")
 
 
 @admin.register(HolderPolicy)
 class HolderPolicyAdmin(ReadOnlyAdmin):
     list_display = ("holder", "policy", "status", "start_date", "end_date")
     list_filter = ("status",)
-    search_fields = ("holder__external_reference",)
+    search_fields = ("holder__customer__external_reference",)

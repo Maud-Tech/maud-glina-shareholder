@@ -2,32 +2,10 @@ from datetime import date
 
 import pytest
 
-from maud.modules.holders.domain.holder import (
-    MAX_EXTERNAL_REFERENCE_LENGTH,
-    HolderPolicyStatus,
-    validate_external_reference,
-    validate_holder_policy_period,
-)
+from maud.modules.holders.domain.holder import HolderPolicyStatus, validate_holder_policy_period
 from maud.shared.errors import DomainError
 
 START = date(2026, 12, 1)
-
-
-def test_external_reference_is_trimmed() -> None:
-    assert validate_external_reference("  glina-123 ") == "glina-123"
-
-
-@pytest.mark.parametrize("empty", ["", "   "])
-def test_external_reference_is_required(empty: str) -> None:
-    with pytest.raises(DomainError) as error:
-        validate_external_reference(empty)
-    assert error.value.code == "external_reference_required"
-
-
-def test_external_reference_too_long_is_rejected() -> None:
-    with pytest.raises(DomainError) as error:
-        validate_external_reference("x" * (MAX_EXTERNAL_REFERENCE_LENGTH + 1))
-    assert error.value.code == "external_reference_too_long"
 
 
 @pytest.mark.parametrize("status", [HolderPolicyStatus.ACTIVE, HolderPolicyStatus.SUSPENDED])

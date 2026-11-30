@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 from django.db import IntegrityError, transaction
 
+from maud.modules.customers.models import Customer
 from maud.modules.holders.models import Holder, HolderPolicy
 from maud.modules.policies.models import Policy
 
@@ -14,8 +15,12 @@ pytestmark = pytest.mark.django_db
 START = date(2026, 12, 1)
 
 
-def new_holder(reference: str = "glina-1", holder_type: str = "CLIENT") -> Holder:
-    return Holder.objects.create(holder_type=holder_type, external_reference=reference)
+def new_customer(reference: str = "glina-1") -> Customer:
+    return Customer.objects.create(external_reference=reference)
+
+
+def new_holder(reference: str | None = None) -> Holder:
+    return Holder.objects.create(customer=new_customer(reference or uuid.uuid4().hex))
 
 
 def new_policy() -> Policy:
@@ -32,19 +37,30 @@ def test_holder_gets_opaque_uuid_identifier() -> None:
 
 
 def test_duplicate_external_reference_is_rejected() -> None:
-    new_holder("glina-1")
+    new_customer("glina-1")
     with pytest.raises(IntegrityError), transaction.atomic():
-        new_holder("glina-1", holder_type="TECHNICAL_ACCOUNT")
+        new_customer("glina-1")
 
 
 def test_empty_external_reference_is_rejected() -> None:
     with pytest.raises(IntegrityError), transaction.atomic():
-        new_holder("")
+        new_customer("")
 
 
-def test_unknown_holder_type_is_rejected() -> None:
+def test_customer_has_only_one_holder() -> None:
+    holder = new_holder()
     with pytest.raises(IntegrityError), transaction.atomic():
-        new_holder(holder_type="PARTNER")
+        Holder.objects.create(customer=holder.customer)
+
+
+def test_every_table_records_creation_and_update_time() -> None:
+    holder = new_holder()
+    created, updated = holder.created_at, holder.updated_at
+
+    holder.save()
+
+    assert holder.created_at == created
+    assert holder.updated_at > updated
 
 
 def test_duplicate_management_policy_id_is_rejected() -> None:

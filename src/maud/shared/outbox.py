@@ -54,7 +54,7 @@ def backoff_for(attempts: int) -> timedelta:
 def mark_sent(event: OutboxEvent) -> None:
     event.status = OutboxEvent.Status.SENT
     event.sent_at = get_clock().now()
-    event.save(update_fields=["status", "sent_at"])
+    event.save(update_fields=["status", "sent_at", "updated_at"])
 
 
 def mark_failed(event: OutboxEvent, error: str) -> None:
@@ -65,4 +65,4 @@ def mark_failed(event: OutboxEvent, error: str) -> None:
         event.status = OutboxEvent.Status.DEAD
     else:
         event.next_attempt_at = now + backoff_for(event.attempts)
-    event.save(update_fields=["attempts", "last_error", "status", "next_attempt_at"])
+    event.save(update_fields=["attempts", "last_error", "status", "next_attempt_at", "updated_at"])

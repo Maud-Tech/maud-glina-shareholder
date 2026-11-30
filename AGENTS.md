@@ -13,7 +13,7 @@ Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-shareholder` 
 - **Um dono por pedaço.** Só reserva ou vende enquanto vendidos + reservados ≤ total conferido pela gestão, e grava a versão usada.
 - **Nada se corrige sozinho.** Se o total conferido cai, a apólice congela e vira item de conferência.
 
-**Situação:** módulos `policies` e `holders` com as tabelas (titular, tipo, referência externa, relação titular × apólice), ainda sem slices nem rotas.
+**Situação:** módulos `customers`, `policies` e `holders` com as tabelas (cliente com a referência da Glina, apólice, titular ligado ao cliente, relação titular × apólice), ainda sem slices nem rotas.
 
 ## Mapa (monolito modular; cada pasta tem seu AGENTS.md)
 
@@ -25,11 +25,12 @@ Camadas, de baixo para cima. Um módulo **só importa módulos abaixo dele** e *
 | # | Pasta | Responsável por |
 |---|---|---|
 | 1 | `shared/` | Núcleo: Money, Shares, clock, erros, idempotência, outbox, proteções de banco |
-| 2 | `modules/policies/` | Apólice do lado do passivo: uma linha por apólice, com o identificador dela no app de gestão |
-| 3 | `modules/holders/` | Titulares (Glina, cliente, conta técnica) e a relação deles com as apólices |
-| 4 | `modules/example/` | **Demonstração** (não é negócio): a forma de um módulo e das slices de referência. Apagar quando existir um módulo real |
-| 5 | `integration/` | Bordas: adapters de parceiros e entrega do outbox (webhook) |
-| 6 | `jobs/`, `config/` | Entrypoints: Worker (agenda) e API/URLs |
+| 2 | `modules/customers/` | Clientes da Glina: só a referência externa (id do cliente lá), nenhum dado pessoal |
+| 3 | `modules/policies/` | Apólice do lado do passivo: uma linha por apólice, com o identificador dela no app de gestão |
+| 4 | `modules/holders/` | Titulares (ligados ao cliente) e a relação deles com as apólices |
+| 5 | `modules/example/` | **Demonstração** (não é negócio): a forma de um módulo e das slices de referência. Apagar quando existir um módulo real |
+| 6 | `integration/` | Bordas: adapters de parceiros e entrega do outbox (webhook) |
+| 7 | `jobs/`, `config/` | Entrypoints: Worker (agenda) e API/URLs |
 
 Módulo novo entra nesta tabela, entre `shared/` e `integration/`, na ordem de dependência (skill `new-module`).
 
@@ -87,7 +88,7 @@ Antes de dizer que terminou: **`uv run python scripts/check.py` termina com "Tud
 9. **Uma slice por tarefa.** Feature nova: skill `new-feature` (cenários antes de código).
 10. **Todo nome em inglês; português só em texto livre** (seção abaixo e [ADR 0003](docs/adr/0003-language.md)).
 11. Nada de `datetime.now()` em regra de negócio: use `get_clock().now()`.
-12. **Chave primária sempre UUID, id sequencial nunca** ([ADR 0010](docs/adr/0010-uuid-keys-and-protected-routes.md)): `id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` em todo model. O teste de arquitetura recusa.
+12. **Chave primária sempre UUID, id sequencial nunca, e `created_at`/`updated_at` em toda tabela** ([ADR 0010](docs/adr/0010-uuid-keys-and-protected-routes.md)): `id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)`, `created_at = models.DateTimeField(auto_now_add=True)`, `updated_at = models.DateTimeField(auto_now=True)` em todo model (com `save(update_fields=...)`, inclua `updated_at`). O teste de arquitetura recusa.
 13. **Toda rota exige autenticação** (ADR 0010): a API exige chave, o Swagger (`/api/v1/docs`) exige login de staff. Nunca `auth=None`. Rota pública só com motivo em `PUBLIC_PATHS` (`tests/architecture/test_security.py`).
 
 ## Nomenclatura (ADR 0003)
