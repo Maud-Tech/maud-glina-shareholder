@@ -482,7 +482,7 @@ wheels = [
 ]
 
 [[package]]
-name = "maud-glina-liability"
+name = "maud-glina-shareholder"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

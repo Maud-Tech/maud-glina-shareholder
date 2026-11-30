@@ -1,5 +1,5 @@
 [project]
-name = "maud-glina-liability"
+name = "maud-glina-shareholder"
 version = "0.1.0"
 description = "App de passivo da arquitetura Glina: sabe de quem é cada pedaço. É com ele que a Glina fala, passando pelo porteiro."
 requires-python = ">=3.12"

@@ -1,11 +1,11 @@
-# maud-glina-liability
+# maud-glina-shareholder
 
-O **app de passivo** da arquitetura Glina: sabe de quem é cada pedaço. É com ele que a Glina fala, passando pelo porteiro ([ADR 0008](docs/adr/0008-liability-app.md)).
+O **app de passivo** da arquitetura Glina: sabe de quem é cada pedaço. É com ele que a Glina fala, passando pelo porteiro ([ADR 0008](docs/adr/0008-shareholder-app.md)).
 Contexto de negócio: `docs/context.md` · Arquitetura: `docs/architecture.md` · Termos: `docs/glossary.md` · Desenho: `docs/glina-architecture.svg`.
 
 ## Lugar na arquitetura Glina (ADR 0008)
 
-Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-liability` (este) e `maud-glina-management` (app de gestão). Este roda na Maud, dentro de casa.
+Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-shareholder` (este) e `maud-glina-management` (app de gestão). Este roda na Maud, dentro de casa.
 
 - **Banco próprio.** Nenhuma tabela em comum com o app de gestão. Nunca leia nem escreva no banco dele.
 - **Só o passivo chama a gestão, e só para ler** (API de leitura dela), por um adapter em `integration/adapters/`. A gestão não sabe que este app existe.

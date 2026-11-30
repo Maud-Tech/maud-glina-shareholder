@@ -8,7 +8,7 @@ Os nomes em inglês ainda **não foram escolhidos**: escolha com o time e preenc
 
 | Português (negócio) | Código | Definição |
 |---|---|---|
-| App de passivo | este app (`maud-glina-liability`) | Sabe de quem é cada pedaço. É com ele que a Glina fala. |
+| App de passivo | este app (`maud-glina-shareholder`) | Sabe de quem é cada pedaço. É com ele que a Glina fala. |
 | App de gestão | `maud-glina-management` | Sabe o que existe e quanto vale. Este app só lê dele. |
 | Porteiro | `maud-glina-api` | A única porta pública da Maud. Repassa as chamadas da Glina para este app. |
 | Cliente | _a definir_ | Dono de pedaços. |

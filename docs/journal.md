@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-11-30 · projeto · app de passivo passa a se chamar maud-glina-shareholder
+- **O que mudou:** o repositório, o pacote (`pyproject.toml`) e o banco passam de `liability` para `shareholder` (`maud-glina-shareholder`, `maud_glina_shareholder`). O ADR 0008 virou `0008-shareholder-app.md`. Porteiro e gestão atualizaram a referência. Em português continua "app de passivo".
+- **Por quê:** pedido do Walter: o nome do app é Shareholder.
+- **Pendente / atenção:** renomear o repositório no GitHub e a pasta local; quem já tem `.env` troca `POSTGRES_DB` para `maud_glina_shareholder` (banco de dev novo, vazio).
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-26 · projeto · whitenoise serve os arquivos estáticos
 - **O que mudou:** o `whitenoise` (middleware logo depois do `SecurityMiddleware`) serve o `staticfiles/` que o `collectstatic` gera no build, comprimido. O admin abre com CSS em produção, sem nginx.
 - **Por quê:** o gunicorn não serve arquivo estático.
@@ -35,7 +41,7 @@ Modelo:
 
 ## 2026-11-26 · projeto · app de passivo da arquitetura Glina
 - **O que mudou:** repositório criado a partir do `maud-boilerplate` como o "App de passivo" do desenho da arquitetura Glina. Nome, banco (`maud_glina_liability`) e portas próprias (API 8001, Postgres 5434); `docs/context.md`, glossário e README escritos a partir do desenho. Nenhum módulo de negócio ainda.
-- **Por quê:** a arquitetura fechada com o time tem três repositórios (porteiro, app de passivo, app de gestão), com passivo e gestão separados desde o começo ([ADR 0008](adr/0008-liability-app.md)).
+- **Por quê:** a arquitetura fechada com o time tem três repositórios (porteiro, app de passivo, app de gestão), com passivo e gestão separados desde o começo ([ADR 0008](adr/0008-shareholder-app.md)).
 - **Pendente / atenção:** escolher os nomes em inglês dos termos do glossário; criar o primeiro módulo (skill `new-module`) e depois remover o `example`.
 - **Autor:** Walter (+ IA)
 

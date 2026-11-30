@@ -5,13 +5,13 @@ services:
     environment:
       POSTGRES_USER: maud
       POSTGRES_PASSWORD: maud
-      POSTGRES_DB: ${POSTGRES_DB:-maud_glina_liability}
+      POSTGRES_DB: ${POSTGRES_DB:-maud_glina_shareholder}
     ports:
       - "${POSTGRES_PORT:-5434}:5432" # porta do .env; cada repositório da arquitetura Glina usa uma
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U maud -d $${POSTGRES_DB:-maud_glina_liability}"]
+      test: ["CMD-SHELL", "pg_isready -U maud -d $${POSTGRES_DB:-maud_glina_shareholder}"]
       interval: 2s
       timeout: 3s
       retries: 30

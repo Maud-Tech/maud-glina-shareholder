@@ -14,10 +14,10 @@ jobs:
         env:
           POSTGRES_USER: maud
           POSTGRES_PASSWORD: maud
-          POSTGRES_DB: maud_glina_liability
+          POSTGRES_DB: maud_glina_shareholder
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U maud -d maud_glina_liability" --health-interval 2s --health-timeout 3s --health-retries 30
+          --health-cmd "pg_isready -U maud -d maud_glina_shareholder" --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       DJANGO_DEBUG: "true"
       POSTGRES_HOST: localhost

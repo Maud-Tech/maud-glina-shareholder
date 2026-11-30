@@ -1,5 +1,5 @@
 {
-  "description": "maud-glina-liability: mesmas proteções do .claude/settings.json (fonte: .agents/hooks/).",
+  "description": "maud-glina-shareholder: mesmas proteções do .claude/settings.json (fonte: .agents/hooks/).",
   "hooks": {
     "PreToolUse": [
       {

@@ -94,7 +94,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "HOST": _env("POSTGRES_HOST", "localhost"),
         "PORT": _env("POSTGRES_PORT", "5434"),
-        "NAME": _env("POSTGRES_DB", "maud_glina_liability"),
+        "NAME": _env("POSTGRES_DB", "maud_glina_shareholder"),
         "USER": _env("POSTGRES_USER", "maud"),
         "PASSWORD": _env("POSTGRES_PASSWORD", "maud"),
         "ATOMIC_REQUESTS": False,  # transações são explícitas nos handlers

@@ -1,4 +1,4 @@
-# maud-glina-liability
+# maud-glina-shareholder
 
 O **app de passivo** da arquitetura Glina: **sabe de quem é cada pedaço**. É com ele que a Glina fala, passando pelo porteiro.
 
@@ -7,7 +7,7 @@ O **app de passivo** da arquitetura Glina: **sabe de quem é cada pedaço**. É 
 | Peça do desenho | Repositório | Onde roda |
 |---|---|---|
 | API (porteiro) | `maud-glina-api` | AWS, conta da Maud |
-| **App de passivo** | `maud-glina-liability` (este) | Maud, dentro de casa |
+| **App de passivo** | `maud-glina-shareholder` (este) | Maud, dentro de casa |
 | App de gestão | `maud-glina-management` | Maud, dentro de casa |
 
 ## As peças deste app
