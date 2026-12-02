@@ -13,7 +13,7 @@ Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-shareholder` 
 - **Um dono por pedaço.** Só reserva ou vende enquanto vendidos + reservados ≤ total conferido pela gestão, e grava a versão usada.
 - **Nada se corrige sozinho.** Se o total conferido cai, a apólice congela e vira item de conferência.
 
-**Situação:** módulos `customers`, `policies` e `operations` com as tabelas (cliente com a referência da Glina e a própria Glina como cliente; apólice com quantidade e preço; boleta; posição diária por cautela, no modelo do mcore), ainda sem slices nem rotas.
+**Situação:** módulos `customers`, `policies` e `operations` com as tabelas (cliente com a referência da Glina e a própria Glina como cliente; apólice com quantidade; boleta; posição diária por cautela, no modelo do mcore), ainda sem slices nem rotas.
 
 ## Mapa (monolito modular; cada pasta tem seu AGENTS.md)
 
@@ -26,7 +26,7 @@ Camadas, de baixo para cima. Um módulo **só importa módulos abaixo dele** e *
 |---|---|---|
 | 1 | `shared/` | Núcleo: Money, Shares, clock, erros, idempotência, outbox, proteções de banco |
 | 2 | `modules/customers/` | Clientes da Glina (só a referência externa, nenhum dado pessoal) e a própria Glina, dona das apólices |
-| 3 | `modules/policies/` | Apólice do lado do passivo (identificador na gestão, quantidade) e o preço dela por data |
+| 3 | `modules/policies/` | Apólice do lado do passivo (identificador na gestão, quantidade). O preço é da gestão |
 | 4 | `modules/operations/` | Boletas (aporte, resgate, compra, venda) e a posição diária por cautela |
 | 5 | `modules/example/` | **Demonstração** (não é negócio): a forma de um módulo e das slices de referência. Apagar quando existir um módulo real |
 | 6 | `integration/` | Bordas: adapters de parceiros e entrega do outbox (webhook) |

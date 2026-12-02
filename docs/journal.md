@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-02 · policies, operations · preço da apólice vem da gestão
+- **O que mudou:** a tabela de preço (`PolicyPrice`) saiu do passivo. A boleta troca o `price` (FK) por `price_date` e guarda o `unit_price`; a posição já guardava `current_price` e `price_reference_date`. Os dois pegam o preço no app de gestão.
+- **Por quê:** decisão do Walter: a tabela de preço fica na gestão.
+- **Pendente / atenção:** gerar e aplicar as migrations (`policies` e `operations` mudaram). A gestão ainda não tem tabela de preço de apólice nem rota de leitura dela; o adapter do passivo entra quando ela existir. A pendência do `@append_only` saiu junto com a tabela.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-02 · customers, policies, operations · modelo de banco do passivo (boletas e posição diária); holders saiu
 - **O que mudou:** o módulo `holders` saiu: boleta e posição apontam direto para o cliente. `Customer` ganhou `customer_type` (`CLIENT` ou `GLINA`): a Glina é uma linha (só uma, sem referência externa) e é a dona das apólices. `Policy` ganhou `total_pieces` e `synced_at`; `PolicyPrice` novo (preço por data e versão, nunca editado). Módulo novo `operations`: `Operation` (boleta: tipo 0–3 do contrato, cliente, apólice, preço usado, quantidade, valor, moeda, boleta ligada, cautela da venda, status, datas) e `Position` (foto diária por cautela, no modelo do mcore).
 - **Por quê:** decisões do Walter de 01/12 e 02/12 (modelo igual ao mcore; a Glina é dona; tirar o titular e ligar direto ao cliente).

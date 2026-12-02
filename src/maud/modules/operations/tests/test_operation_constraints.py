@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 
 from maud.modules.customers.models import Customer
 from maud.modules.operations.models import Operation, Position
-from maud.modules.policies.models import Policy, PolicyPrice
+from maud.modules.policies.models import Policy
 
 pytestmark = pytest.mark.django_db
 
@@ -24,14 +24,10 @@ def setup() -> dict[str, Any]:
         total_pieces=Decimal("1000"),
         synced_at=datetime.fromisoformat("2026-12-02T09:00:00+00:00"),
     )
-    price = PolicyPrice.objects.create(
-        policy=policy, price_date=date(2026, 12, 1), unit_price=Decimal("100"), version=1
-    )
     return {
         "glina": Customer.objects.create(customer_type="GLINA"),
         "client": Customer.objects.create(external_reference="glina-1"),
         "policy": policy,
-        "price": price,
     }
 
 
@@ -40,7 +36,7 @@ def operation_fields(setup: dict[str, Any], **overrides: object) -> dict[str, ob
         "operation_type": 2,
         "customer": setup["client"],
         "policy": setup["policy"],
-        "price": setup["price"],
+        "price_date": date(2026, 12, 1),
         "unit_price": Decimal("100"),
         "quantity": Decimal("10"),
         "total_amount": Decimal("1000"),
@@ -84,9 +80,9 @@ def test_invalid_operation_is_rejected(setup: dict[str, Any], overrides: dict[st
 
 
 def test_operation_without_price_is_accepted_only_without_quantity(setup: dict[str, Any]) -> None:
-    new_operation(setup, price=None, unit_price=None, quantity=None)
+    new_operation(setup, price_date=None, unit_price=None, quantity=None)
 
-    rejected(setup, price=None)
+    rejected(setup, price_date=None)
     rejected(setup, unit_price=None)
     rejected(setup, quantity=None)
     rejected(setup, quantity=Decimal("0"))

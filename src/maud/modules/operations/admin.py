@@ -26,6 +26,7 @@ class OperationAdmin(ReadOnlyAdmin):
         "policy",
         "quantity",
         "unit_price",
+        "price_date",
         "total_amount",
         "currency",
         "status",

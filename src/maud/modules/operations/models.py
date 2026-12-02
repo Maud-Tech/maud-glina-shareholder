@@ -7,6 +7,9 @@
 
 Validar uma operação = última foto + boletas de hoje. O clique do cliente já cria a boleta
 reservada, e a quantidade sai do disponível nesse momento.
+
+Preço: vem do app de gestão (API de leitura), não fica tabela de preço no passivo. Boleta e posição
+gravam o valor e a data do preço usado.
 """
 
 import uuid
@@ -51,15 +54,9 @@ class Operation(models.Model):
     policy = models.ForeignKey(
         "policies.Policy", on_delete=models.PROTECT, related_name="operations"
     )
-    # Preço usado: o último que o worker gravou. Preço, preço unitário e quantidade andam juntos:
-    # vazios só enquanto a apólice não tem preço nenhum.
-    price = models.ForeignKey(
-        "policies.PolicyPrice",
-        on_delete=models.PROTECT,
-        related_name="operations",
-        null=True,
-        blank=True,
-    )
+    # Preço usado, pego na gestão: o valor e a data a que ele se refere. Data, preço e quantidade
+    # andam juntos: vazios só enquanto a gestão não tem preço para a apólice.
+    price_date = models.DateField(null=True, blank=True)
     unit_price = models.DecimalField(
         max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES, null=True, blank=True
     )
@@ -113,9 +110,9 @@ class Operation(models.Model):
                 condition=Q(currency__regex=r"^[A-Z]{3}$"), name="ck_operation_currency_format"
             ),
             models.CheckConstraint(
-                condition=Q(price__isnull=True, unit_price__isnull=True, quantity__isnull=True)
+                condition=Q(price_date__isnull=True, unit_price__isnull=True, quantity__isnull=True)
                 | Q(
-                    price__isnull=False,
+                    price_date__isnull=False,
                     unit_price__isnull=False,
                     unit_price__gt=0,
                     quantity__isnull=False,
@@ -166,7 +163,7 @@ class Position(models.Model):
     open_date = models.DateField()
     open_price = models.DecimalField(max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES)
     quantity = models.DecimalField(max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES)
-    # Preço do dia e a data do preço usado (o último que a gestão divulgou até a data da foto).
+    # Preço do dia, pego na gestão, e a data a que ele se refere (o último até a data da foto).
     current_price = models.DecimalField(max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES)
     price_reference_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)

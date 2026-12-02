@@ -17,7 +17,7 @@ Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: esco
 | Apólice | `Policy` | Tem pedaços e um total conferido. Congela se o total conferido cair. O cadastro é do app de gestão; aqui fica a ligação pelo identificador de lá. |
 | Identificador da apólice na gestão | `management_policy_id` | UUID da apólice no app de gestão, lido pela API de leitura dela. |
 | Quantidade da apólice | `total_pieces` | Quantidade total da apólice, como a gestão manda. A soma das cautelas do dia tem de bater. |
-| Preço da apólice | `PolicyPrice` (`price_date`, `unit_price`, `version`) | Preço do pedaço numa data, como a gestão divulgou. Nunca editado: correção é versão nova. A boleta usa o último gravado. |
+| Preço da apólice | `unit_price` + `price_date` | Preço do pedaço numa data. Mora no app de gestão; boleta e posição pegam lá e gravam o valor e a data usados. |
 | Boleta | `Operation` | Uma por operação: aporte, resgate, compra ou venda. O `id` é o `operation_id` que volta para a Glina. |
 | Tipo da boleta | `operation_type` (`CONTRIBUTION` 0, `REDEMPTION` 1, `BUY` 2, `SELL` 3) | Os números são os do contrato com a Glina. |
 | Status da boleta | `OperationStatus` (`RESERVED`, `CANCELED`, `SETTLED`, `EXPIRED`) | Reservada no clique do cliente; depois cancelada, liquidada ou expirada. |

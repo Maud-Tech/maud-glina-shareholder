@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.http import HttpRequest
 
-from maud.modules.policies.models import Policy, PolicyPrice
+from maud.modules.policies.models import Policy
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
@@ -21,10 +21,3 @@ class ReadOnlyAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
 class PolicyAdmin(ReadOnlyAdmin):
     list_display = ("management_policy_id", "total_pieces", "synced_at", "created_at")
     search_fields = ("management_policy_id",)
-
-
-@admin.register(PolicyPrice)
-class PolicyPriceAdmin(ReadOnlyAdmin):
-    list_display = ("policy", "price_date", "version", "unit_price", "created_at")
-    list_filter = ("price_date",)
-    search_fields = ("policy__management_policy_id",)
