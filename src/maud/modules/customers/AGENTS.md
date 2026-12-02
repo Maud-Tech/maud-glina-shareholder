@@ -1,13 +1,15 @@
-# customers: clientes que vêm da Glina
+# customers: clientes da Glina e a própria Glina
 
-Responsável por: o cliente que se cadastrou na Glina. Da Glina a Maud guarda só o id dele lá
-(`external_reference`); nenhum dado pessoal.
-Não faz: titular e relação com apólices (`holders`); cadastro do cliente, que é do sistema da Glina.
+Responsável por: o cliente que se cadastrou na Glina (da Glina a Maud guarda só o id dele lá,
+`external_reference`; nenhum dado pessoal) e a linha da própria Glina, dona das apólices.
+Não faz: boletas e posição (`operations`); cadastro do cliente, que é do sistema da Glina.
 
-Não depende de nenhum módulo. `holders` depende dele (o titular aponta para o cliente).
+Não depende de nenhum módulo. `operations` depende dele (boleta e posição apontam para o cliente).
 
 ## Invariantes
-- `id` é UUID gerado aqui (é o `customer_id` que volta para a Glina). `external_reference` é obrigatória e única.
+- `id` é UUID gerado aqui (é o `customer_id` que volta para a Glina).
+- `customer_type` identifica a Glina: `GLINA` na linha dela (uma só), `CLIENT` nos clientes.
+- Cliente sempre com `external_reference` (única); a Glina sempre sem.
 - Nenhum dado pessoal: só a referência externa.
 - Escrita só pelas slices; o admin é somente leitura.
 
@@ -18,4 +20,4 @@ _(vazia: preencher conforme outros módulos precisarem de algo daqui)_
 _(nenhuma ainda; a primeira será a de `POST /api/v1/customers`)_
 
 ## domain/
-- `customer.py`: `validate_external_reference`.
+- `customer.py`: `CustomerType` e `validate_external_reference`.

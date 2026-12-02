@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-02 · customers, policies, operations · modelo de banco do passivo (boletas e posição diária); holders saiu
+- **O que mudou:** o módulo `holders` saiu: boleta e posição apontam direto para o cliente. `Customer` ganhou `customer_type` (`CLIENT` ou `GLINA`): a Glina é uma linha (só uma, sem referência externa) e é a dona das apólices. `Policy` ganhou `total_pieces` e `synced_at`; `PolicyPrice` novo (preço por data e versão, nunca editado). Módulo novo `operations`: `Operation` (boleta: tipo 0–3 do contrato, cliente, apólice, preço usado, quantidade, valor, moeda, boleta ligada, cautela da venda, status, datas) e `Position` (foto diária por cautela, no modelo do mcore).
+- **Por quê:** decisões do Walter de 01/12 e 02/12 (modelo igual ao mcore; a Glina é dona; tirar o titular e ligar direto ao cliente).
+- **Pendente / atenção:** **gerar e aplicar as migrations de novo** (`holders` saiu, `customers` e `policies` mudaram, `operations` é novo). O banco local tem as tabelas `holders_*`: mais simples recriar o banco. `PolicyPrice` ficou sem `@append_only`: com a marca, os testes com `transaction=True` falham porque a limpeza do banco de teste usa TRUNCATE e o trigger recusa (vale para qualquer ledger; arrumar no `shared`, avisando o time). Em aberto: boleta com data para trás; jeitos de escolher a cautela além de FIFO; formato do preço e da quantidade que a gestão manda. Nenhuma slice ainda.
+- **Autor:** Walter (+ IA)
+
 ## 2026-11-30 · customers, holders · cliente com só a referência da Glina; created_at e updated_at em toda tabela
 - **O que mudou:** módulo `customers` (`Customer`: só `external_reference`, obrigatória e única; nenhum dado pessoal). `Holder` perdeu tipo e referência externa: agora tem só o link para o cliente (um titular por cliente). Toda tabela de `maud.*` ganhou `created_at` e `updated_at`, com teste de arquitetura; outbox e idempotência gravam o `updated_at` junto.
 - **Por quê:** decisões do Walter: da Glina só o id do cliente; o titular aponta para o cliente; os outros tipos de titular (a Glina, conta técnica) ficam para depois.

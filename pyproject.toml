@@ -89,7 +89,7 @@ layers = [
     "maud.jobs",
     "maud.integration",
     "maud.modules.example",
-    "maud.modules.holders",
+    "maud.modules.operations",
     "maud.modules.customers | maud.modules.policies",
     "maud.shared",
 ]
@@ -99,7 +99,7 @@ name = "domain/ é puro: não importa Django nem Ninja"
 type = "forbidden"
 source_modules = [
     "maud.modules.example.domain",
-    "maud.modules.holders.domain",
+    "maud.modules.operations.domain",
     "maud.modules.policies.domain",
     "maud.modules.customers.domain",
 ]
@@ -110,34 +110,34 @@ forbidden_modules = ["django", "ninja", "psycopg"]
 [[tool.importlinter.contracts]]
 name = "Internas de example são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.holders", "maud.modules.policies", "maud.modules.customers"]
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.operations", "maud.modules.policies", "maud.modules.customers"]
 forbidden_modules = ["maud.modules.example.features", "maud.modules.example.domain", "maud.modules.example.models"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "Internas de policies são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.holders", "maud.modules.customers"]
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.operations", "maud.modules.customers"]
 forbidden_modules = ["maud.modules.policies.features", "maud.modules.policies.domain", "maud.modules.policies.models"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Internas de holders são privadas"
+name = "Internas de operations são privadas"
 type = "forbidden"
 source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.policies", "maud.modules.customers"]
-forbidden_modules = ["maud.modules.holders.features", "maud.modules.holders.domain", "maud.modules.holders.models"]
+forbidden_modules = ["maud.modules.operations.features", "maud.modules.operations.domain", "maud.modules.operations.models"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "Internas de customers são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.holders", "maud.modules.policies"]
+source_modules = ["maud.config", "maud.jobs", "maud.integration", "maud.modules.example", "maud.modules.operations", "maud.modules.policies"]
 forbidden_modules = ["maud.modules.customers.features", "maud.modules.customers.domain", "maud.modules.customers.models"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "Internas de integration são privadas"
 type = "forbidden"
-source_modules = ["maud.config", "maud.jobs", "maud.modules.example", "maud.modules.holders", "maud.modules.policies", "maud.modules.customers"]
+source_modules = ["maud.config", "maud.jobs", "maud.modules.example", "maud.modules.operations", "maud.modules.policies", "maud.modules.customers"]
 forbidden_modules = ["maud.integration.features", "maud.integration.adapters"]
 allow_indirect_imports = true

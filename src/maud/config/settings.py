@@ -58,7 +58,7 @@ INSTALLED_APPS = [
     "maud.shared",
     "maud.modules.customers",
     "maud.modules.policies",
-    "maud.modules.holders",
+    "maud.modules.operations",
     "maud.modules.example",
     "maud.jobs",
 ]

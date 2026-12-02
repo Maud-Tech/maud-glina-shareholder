@@ -11,13 +11,20 @@ Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: esco
 | App de passivo | este app (`maud-glina-shareholder`) | Sabe de quem é cada pedaço. É com ele que a Glina fala. |
 | App de gestão | `maud-glina-management` | Sabe o que existe e quanto vale. Este app só lê dele. |
 | Porteiro | `maud-glina-api` | A única porta pública da Maud. Repassa as chamadas da Glina para este app. |
-| Cliente | `Customer` | Quem se cadastrou na Glina. A Maud guarda só o id dele lá (`external_reference`), nenhum dado pessoal. O `id` é o `customer_id` que volta para a Glina. |
-| Referência externa | `external_reference` | O id que a Glina usa para o cliente. Sempre existe e não se repete. |
-| Titular | `Holder` | Quem pode ter pedaços. Por enquanto, sempre ligado a um cliente (um titular por cliente). Identificado por um UUID opaco e imutável (`Holder.id`). Outros tipos (a Glina, conta técnica) ficam para depois. |
-| Relação titular × apólice | `HolderPolicy` | Vínculo de um titular com uma apólice: início, término e status. |
-| Status da relação | `HolderPolicyStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`) | Ativo, suspenso ou encerrado. Encerrado sempre tem data de término. |
+| Cliente | `Customer` | Quem se cadastrou na Glina. A Maud guarda só o id dele lá (`external_reference`), nenhum dado pessoal. O `id` é o `customer_id` que volta para a Glina. A própria Glina também é uma linha, de tipo `GLINA`. |
+| Tipo do cliente | `customer_type` (`CLIENT`, `GLINA`) | Cliente da Glina ou a própria Glina (uma só, sem referência externa). Identifica a Glina. |
+| Referência externa | `external_reference` | O id que a Glina usa para o cliente. Sempre existe no cliente e não se repete; vazia na linha da Glina. |
 | Apólice | `Policy` | Tem pedaços e um total conferido. Congela se o total conferido cair. O cadastro é do app de gestão; aqui fica a ligação pelo identificador de lá. |
 | Identificador da apólice na gestão | `management_policy_id` | UUID da apólice no app de gestão, lido pela API de leitura dela. |
+| Quantidade da apólice | `total_pieces` | Quantidade total da apólice, como a gestão manda. A soma das cautelas do dia tem de bater. |
+| Preço da apólice | `PolicyPrice` (`price_date`, `unit_price`, `version`) | Preço do pedaço numa data, como a gestão divulgou. Nunca editado: correção é versão nova. A boleta usa o último gravado. |
+| Boleta | `Operation` | Uma por operação: aporte, resgate, compra ou venda. O `id` é o `operation_id` que volta para a Glina. |
+| Tipo da boleta | `operation_type` (`CONTRIBUTION` 0, `REDEMPTION` 1, `BUY` 2, `SELL` 3) | Os números são os do contrato com a Glina. |
+| Status da boleta | `OperationStatus` (`RESERVED`, `CANCELED`, `SETTLED`, `EXPIRED`) | Reservada no clique do cliente; depois cancelada, liquidada ou expirada. |
+| Boleta ligada | `related_operation` | A outra ponta: venda da Glina ↔ compra do cliente. |
+| Cautela | `opening_operation` | Lote aberto por uma compra. Identificada pela boleta que a abriu. |
+| Jeito de escolher a cautela | `lot_method` (`FIFO`, `CHOSEN`) | Só na venda. `CHOSEN` = a venda aponta a cautela. |
+| Posição | `Position` | Foto diária por cautela (data de referência, data e preço da compra, quantidade, preço do dia), como a `closed_position` do mcore. |
 | Pedaço | _a definir_ | Tem um dono e um estado. A soma dos pedaços tem de ser igual ao total conferido. |
 | Reserva | _a definir_ | Pedaços separados para um cliente antes da confirmação. Expira. |
 | Negócio | _a definir_ | _a definir com o time_ |
