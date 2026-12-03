@@ -17,7 +17,9 @@ Não depende de nenhum módulo. `operations` depende dele (boleta e posição ap
 _(vazia: preencher conforme outros módulos precisarem de algo daqui)_
 
 ## Slices
-_(nenhuma ainda; a primeira será a de `POST /api/v1/customers`)_
+- `register_customer`: `POST /api/v1/customers`; cria `CLIENT` pela referência externa e devolve
+  o UUID interno. A mesma `Idempotency-Key` devolve a mesma resposta; referência existente com
+  outra chave volta `409` com o `customer_id` já cadastrado.
 
 ## domain/
 - `customer.py`: `CustomerType` e `validate_external_reference`.

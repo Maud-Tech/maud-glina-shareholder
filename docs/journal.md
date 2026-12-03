@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-03 · customers · cadastro real de cliente e Glina padrão
+- **O que mudou:** `POST /api/v1/customers` agora grava um cliente com UUID interno e a referência textual recebida da Glina, protegido por chave de API e `Idempotency-Key`. Repetir a mesma chave devolve o mesmo cliente; referência já cadastrada com outra chave volta `409` com o UUID existente. A única linha `GLINA`, dona das apólices, é criada automaticamente após preparar o banco, sem rota pública.
+- **Por quê:** primeiro fluxo real do Gateway para o Shareholder; a Glina precisa cadastrar o cliente sem enviar dados pessoais.
+- **Pendente / atenção:** o Gateway ainda usa mock e precisa passar a encaminhar esta chamada. O formato textual da referência externa foi mantido por decisão de 03/12. `config/api.py`, contrato HTTP e inicialização do módulo mudaram: avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-02 · policies, operations · preço da apólice vem da gestão
 - **O que mudou:** a tabela de preço (`PolicyPrice`) saiu do passivo. A boleta troca o `price` (FK) por `price_date` e guarda o `unit_price`; a posição já guardava `current_price` e `price_reference_date`. Os dois pegam o preço no app de gestão.
 - **Por quê:** decisão do Walter: a tabela de preço fica na gestão.

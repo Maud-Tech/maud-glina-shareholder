@@ -28,7 +28,7 @@ def test_client_without_external_reference_is_rejected(reference: str | None) ->
 
 
 def test_glina_is_stored_without_external_reference() -> None:
-    glina = Customer.objects.create(customer_type="GLINA")
+    glina = Customer.objects.get(customer_type="GLINA")
     assert glina.external_reference is None
     assert str(glina) == "Glina"
 
@@ -38,7 +38,6 @@ def test_glina_with_external_reference_is_rejected() -> None:
 
 
 def test_second_glina_is_rejected() -> None:
-    Customer.objects.create(customer_type="GLINA")
     rejected(customer_type="GLINA")
 
 

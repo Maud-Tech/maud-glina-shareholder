@@ -108,6 +108,64 @@
           }
         ]
       }
+    },
+    "/api/v1/customers": {
+      "post": {
+        "operationId": "customers_post_customer",
+        "summary": "Cadastrar cliente",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "maxLength": 200,
+              "title": "Idempotency-Key",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAlreadyRegisteredResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "customers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterCustomerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -171,6 +229,67 @@
           "is_active"
         ],
         "title": "ItemListItem",
+        "type": "object"
+      },
+      "CustomerResponse": {
+        "properties": {
+          "customer_id": {
+            "format": "uuid",
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "external_reference": {
+            "title": "External Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "external_reference"
+        ],
+        "title": "CustomerResponse",
+        "type": "object"
+      },
+      "CustomerAlreadyRegisteredResponse": {
+        "properties": {
+          "customer_id": {
+            "format": "uuid",
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "external_reference": {
+            "title": "External Reference",
+            "type": "string"
+          },
+          "code": {
+            "default": "customer_already_registered",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "default": "A referência externa já está cadastrada.",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "external_reference"
+        ],
+        "title": "CustomerAlreadyRegisteredResponse",
+        "type": "object"
+      },
+      "RegisterCustomerRequest": {
+        "properties": {
+          "external_reference": {
+            "title": "External Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_reference"
+        ],
+        "title": "RegisterCustomerRequest",
         "type": "object"
       }
     },

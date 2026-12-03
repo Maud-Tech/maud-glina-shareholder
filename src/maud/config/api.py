@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
 from ninja.operation import Operation
 
+from maud.modules.customers import routes as customers_routes
 from maud.modules.example import routes as example_routes
 from maud.shared.errors import ConflictError, DomainError, NotFoundError
 from maud.shared.http import ApiKey
@@ -38,6 +39,7 @@ api = MaudApi(
 )
 
 api.add_router("/example", example_routes.router)
+api.add_router("/customers", customers_routes.router)
 
 
 def _error(request: HttpRequest, exc: DomainError, status: int) -> HttpResponse:

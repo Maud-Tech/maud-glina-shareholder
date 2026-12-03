@@ -25,7 +25,7 @@ def setup() -> dict[str, Any]:
         synced_at=datetime.fromisoformat("2026-12-02T09:00:00+00:00"),
     )
     return {
-        "glina": Customer.objects.create(customer_type="GLINA"),
+        "glina": Customer.objects.get(customer_type="GLINA"),
         "client": Customer.objects.create(external_reference="glina-1"),
         "policy": policy,
     }
