@@ -507,6 +507,14 @@
             "title": "Price Reference Date",
             "type": "string"
           },
+          "price_status": {
+            "title": "Price Status",
+            "type": "string"
+          },
+          "is_default_price": {
+            "title": "Is Default Price",
+            "type": "boolean"
+          },
           "reserved_until": {
             "anyOf": [
               {
@@ -526,6 +534,8 @@
           "quantity",
           "unit_price",
           "price_reference_date",
+          "price_status",
+          "is_default_price",
           "reserved_until"
         ],
         "title": "OperationResponse",

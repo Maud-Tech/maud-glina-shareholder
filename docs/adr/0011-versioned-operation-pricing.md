@@ -15,8 +15,8 @@ histórico precisa continuar auditável sem obrigar toda consulta a somar todas 
   transação dos movimentos.
 - Uma reprecificação revisa os deltas, atualiza os saldos pela diferença e valida toda a sequência
   temporal afetada.
-- A leitura síncrona de preço usa uma porta do módulo; enquanto a gestão não expõe a rota, a
-  configuração liga um adapter de preço fixo.
+- A leitura síncrona de preço usa uma porta do módulo ligada ao cliente HTTP da gestão. Cada
+  versão registra se o preço era provisório ou definitivo e se veio do fallback temporário.
 
 ## Consequências
 - Reservas, liquidações, cancelamentos e reprocessamentos têm leitura corrente rápida e auditoria.

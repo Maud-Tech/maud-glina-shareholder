@@ -34,6 +34,7 @@ from maud.modules.operations.models import (
     PositionBalance,
     PositionMovement,
 )
+from maud.modules.operations.ports import PolicyPriceStatus
 from maud.shared import outbox
 from maud.shared.clock import get_clock
 from maud.shared.errors import DomainError, NotFoundError
@@ -45,6 +46,8 @@ class RepriceOperationCommand:
     unit_price: Decimal
     price_reference_date: date
     reason: str
+    price_status: PolicyPriceStatus = PolicyPriceStatus.FINAL
+    is_default: bool = False
 
 
 @transaction.atomic
@@ -67,6 +70,8 @@ def execute(command: RepriceOperationCommand) -> RepriceOperationResponse:
         price_reference_date=command.price_reference_date,
         quantity=calculation.quantity,
         rounding_residual=calculation.rounding_residual,
+        price_status=command.price_status.value,
+        is_default=command.is_default,
         reason=command.reason.strip(),
     )
 

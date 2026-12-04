@@ -4,7 +4,8 @@ Responsável por criar, reservar, liquidar, cancelar, expirar e reprecificar ope
 dono dos saldos correntes da apólice e das posições dos clientes.
 
 Depende de `customers` e `policies` somente pelas fachadas `api.py`. O preço vem da gestão pela
-porta `PriceReader`, ligada em `config/` a um adapter em `integration/`.
+porta `PriceReader`, ligada em `config/` ao cliente HTTP em `integration/`. A precificação grava
+se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da gestão.
 
 ## Invariantes
 - Tipos: aporte `0`, resgate `1`, compra `2`, venda `3`.

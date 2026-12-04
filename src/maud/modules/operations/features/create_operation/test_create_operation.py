@@ -1,11 +1,14 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
 from maud.modules.operations.conftest import StaticPriceReader as FixedPriceReader
-from maud.modules.operations.domain.operation import CustomerType, OperationType
+from maud.modules.operations.domain.operation import (
+    CustomerType,
+    OperationType,
+)
 from maud.modules.operations.features.create_operation.handler import (
     CreateOperationCommand,
     execute,
@@ -16,6 +19,7 @@ from maud.modules.operations.models import (
     PolicyBalance,
     PositionBalance,
 )
+from maud.modules.operations.ports import PolicyPriceStatus, PriceQuote, PriceReadError
 from maud.shared.clock import FixedClock
 from maud.shared.errors import DomainError, NotFoundError
 
@@ -202,3 +206,33 @@ def test_repeated_operation_request_with_same_key_returns_same_operation(
     assert second.operation_id == first.operation_id
     assert Operation.objects.count() == 1
     assert policy_balance.reserved_quantity == Decimal("100")
+
+
+def test_operation_pricing_records_preliminary_default_price(
+    client_customer: Customer,
+    policy_balance: PolicyBalance,
+    operation_clock: FixedClock,
+) -> None:
+    result = execute(
+        command(key="preliminary-price"),
+        FixedPriceReader(Decimal("10"), PolicyPriceStatus.PRELIMINARY, True),
+    )
+
+    pricing = OperationPricing.objects.get(operation_id=result.operation_id)
+    assert (result.price_status, result.is_default_price) == ("PRELIMINARY", True)
+    assert (pricing.price_status, pricing.is_default) == ("PRELIMINARY", True)
+
+
+def test_management_price_failure_is_rejected_as_price_unavailable(
+    client_customer: Customer,
+    policy_balance: PolicyBalance,
+    operation_clock: FixedClock,
+) -> None:
+    class FailingPriceReader:
+        def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote:
+            raise PriceReadError("offline")
+
+    with pytest.raises(DomainError) as error:
+        execute(command(key="price-offline"), FailingPriceReader())
+
+    assert error.value.code == "price_unavailable"

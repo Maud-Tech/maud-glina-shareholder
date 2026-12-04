@@ -28,7 +28,7 @@ from maud.modules.operations.domain.operation import (
 )
 from maud.modules.operations.features.create_operation.schemas import OperationResponse
 from maud.modules.operations.models import MovementPhase, Operation, OperationPricing
-from maud.modules.operations.ports import PriceReader, get_price_reader
+from maud.modules.operations.ports import PriceReader, PriceReadError, get_price_reader
 from maud.modules.policies.api import get_policy_by_product_code
 from maud.shared import outbox
 from maud.shared.clock import get_clock
@@ -84,9 +84,12 @@ def create_operation(
 
     # 2. Lê o preço e calcula a quantidade truncada.
     now = get_clock().now()
-    quote = price_reader.get_price(
-        product_code=policy.product_code, currency=currency, on=now.date()
-    )
+    try:
+        quote = price_reader.get_price(
+            product_code=policy.product_code, currency=currency, on=now.date()
+        )
+    except PriceReadError as error:
+        raise DomainError("Preço indisponível para a apólice.", code="price_unavailable") from error
     if normalize_currency(quote.currency) != currency:
         raise DomainError("Moeda do preço divergente.", code="price_currency_mismatch")
     pricing_data = calculate_pricing(command.amount, quote.unit_price)
@@ -111,6 +114,8 @@ def create_operation(
         price_reference_date=quote.reference_date,
         quantity=pricing_data.quantity,
         rounding_residual=pricing_data.rounding_residual,
+        price_status=quote.status.value,
+        is_default=quote.is_default,
     )
 
     # 4. Reserva o saldo disputado com lock.
@@ -151,5 +156,7 @@ def create_operation(
         quantity=pricing.quantity,
         unit_price=pricing.unit_price,
         price_reference_date=pricing.price_reference_date,
+        price_status=pricing.price_status,
+        is_default_price=pricing.is_default,
         reserved_until=operation.reserved_until,
     )

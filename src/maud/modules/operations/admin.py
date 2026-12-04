@@ -40,7 +40,16 @@ class OperationAdmin(ReadOnlyAdmin):
 
 @admin.register(OperationPricing)
 class OperationPricingAdmin(ReadOnlyAdmin):
-    list_display = ("operation", "version", "unit_price", "quantity", "price_reference_date")
+    list_display = (
+        "operation",
+        "version",
+        "unit_price",
+        "quantity",
+        "price_reference_date",
+        "price_status",
+        "is_default",
+    )
+    list_filter = ("price_status", "is_default")
 
 
 @admin.register(PolicyBalance)

@@ -20,8 +20,9 @@ Todas as rotas abaixo exigem `X-Api-Key` e `Idempotency-Key`.
 Para a Glina, `customer_type` é `GLINA` e `customer_external_reference` é `null`. Aporte aceita
 somente Glina; compra e venda aceitam somente cliente; resgate aceita ambos.
 
-Resposta `201`: `operation_id`, `status`, `quantity`, `unit_price`, `price_reference_date` e
-`reserved_until`. Compra nasce reservada por dez dias corridos; o prazo é configurável.
+Resposta `201`: `operation_id`, `status`, `quantity`, `unit_price`, `price_reference_date`,
+`price_status`, `is_default_price` e `reserved_until`. Compra nasce reservada por dez dias
+corridos; o prazo é configurável.
 
 ## Liquidar ou cancelar
 
@@ -50,7 +51,12 @@ Cancelamento:
 
 Financeiro e moeda da liquidação devem ser iguais aos originais. Estados finais não mudam.
 
-## Preço temporário
+## Preço da gestão
 
-Enquanto a gestão não expõe sua API de preço, o adapter retorna `10`, configurável por
-`MOCK_POLICY_PRICE`. A troca pelo cliente HTTP preservará a porta usada pelas regras de negócio.
+Antes de criar a operação, o Shareholder consulta:
+
+`GET {MANAGEMENT_API_URL}/api/v1/policies/{product_code}/price?on=<data>&currency=<moeda>`
+
+com `X-Api-Key`. `PRELIMINARY` e `FINAL` são aceitos e gravados em `OperationPricing` junto de
+`is_default`. O fallback `10` pertence temporariamente ao Management e sempre chega marcado como
+`PRELIMINARY` e `is_default=true`; não há fallback silencioso para erro de rede ou contrato.

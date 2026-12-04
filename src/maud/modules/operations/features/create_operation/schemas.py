@@ -24,4 +24,6 @@ class OperationResponse(Schema):
     quantity: Decimal
     unit_price: Decimal
     price_reference_date: date
+    price_status: str
+    is_default_price: bool
     reserved_until: datetime | None

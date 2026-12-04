@@ -5,7 +5,11 @@ import uuid
 from django.db import models
 from django.db.models import F, Q
 
-from maud.modules.operations.domain.operation import OperationStatus, OperationType
+from maud.modules.operations.domain.operation import (
+    OperationStatus,
+    OperationType,
+)
+from maud.modules.operations.ports import PolicyPriceStatus
 from maud.shared.db import append_only
 
 QUANTITY_DIGITS, QUANTITY_PLACES = 20, 8
@@ -104,6 +108,12 @@ class OperationPricing(models.Model):
     rounding_residual = models.DecimalField(
         max_digits=RESIDUAL_DIGITS, decimal_places=RESIDUAL_PLACES
     )
+    price_status = models.CharField(
+        max_length=20,
+        choices=[(item.value, item.value) for item in PolicyPriceStatus],
+        default=PolicyPriceStatus.PRELIMINARY.value,
+    )
+    is_default = models.BooleanField(default=True)
     reason = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -125,6 +135,10 @@ class OperationPricing(models.Model):
             models.CheckConstraint(
                 condition=Q(rounding_residual__gte=0),
                 name="ck_operation_pricing_residual_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(price_status__in=[item.value for item in PolicyPriceStatus]),
+                name="ck_operation_pricing_status_valid",
             ),
         ]
 

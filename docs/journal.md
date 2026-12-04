@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-04 · operations, integration · preço consultado no Management
+- **O que mudou:** a criação de operações consulta a API interna de preço e grava em `OperationPricing` se a versão era provisória/definitiva e se veio do fallback temporário.
+- **Por quê:** integrar os dois apps agora, mantendo o valor `10` explícito até o cálculo real ficar pronto.
+- **Pendente / atenção:** remover o fallback no Management quando o cálculo entrar. O humano deve gerar/aplicar a migration de `operations`. Model, API, acceptance, contrato e instruções mudaram: avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-04 · operations, policies · ciclo completo de operações e saldos versionados
 - **O que mudou:** apólices ganharam código compartilhado de 12 dígitos e nome. As rotas de criar, liquidar e cancelar operações agora tratam aporte, resgate, compra e venda com reservas, saldos correntes, movimentos append-only, expiração da compra e reprecificação auditável. O preço temporário é `10` por adapter configurável.
 - **Por quê:** controlar estoque intraday e posição do cliente sem perder o histórico quando o preço altera a quantidade ([ADR 0011](adr/0011-versioned-operation-pricing.md)).

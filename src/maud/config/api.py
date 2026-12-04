@@ -1,7 +1,5 @@
 """Monta a API pública: um router por módulo, autenticação e tradução de erros de domínio."""
 
-from decimal import Decimal
-
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpRequest, HttpResponse
@@ -46,7 +44,13 @@ api = MaudApi(
 
 api.add_router("/example", example_routes.router)
 api.add_router("/customers", customers_routes.router)
-configure_price_reader(build_price_reader(Decimal(settings.MOCK_POLICY_PRICE)))
+configure_price_reader(
+    build_price_reader(
+        settings.MANAGEMENT_API_URL,
+        settings.MANAGEMENT_API_KEY,
+        settings.MANAGEMENT_API_TIMEOUT_SECONDS,
+    )
+)
 api.add_router("/operations", operations_routes.router)
 
 

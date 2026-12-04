@@ -3,7 +3,17 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
 from typing import Protocol
+
+
+class PolicyPriceStatus(StrEnum):
+    PRELIMINARY = "PRELIMINARY"
+    FINAL = "FINAL"
+
+
+class PriceReadError(Exception):
+    """A gestão não entregou uma cotação válida para a operação."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -11,6 +21,8 @@ class PriceQuote:
     unit_price: Decimal
     currency: str
     reference_date: date
+    status: PolicyPriceStatus = PolicyPriceStatus.FINAL
+    is_default: bool = False
 
 
 class PriceReader(Protocol):

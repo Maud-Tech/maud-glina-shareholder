@@ -9,18 +9,25 @@ from django.apps import apps
 from django.utils import timezone
 
 from maud.modules.operations.models import PolicyBalance, PositionBalance
-from maud.modules.operations.ports import PriceQuote
+from maud.modules.operations.ports import PolicyPriceStatus, PriceQuote
 from maud.shared.clock import FixedClock, use_clock
 
 NOW = datetime(2026, 12, 4, 12, tzinfo=UTC)
 
 
 class StaticPriceReader:
-    def __init__(self, price: Decimal) -> None:
+    def __init__(
+        self,
+        price: Decimal,
+        status: PolicyPriceStatus = PolicyPriceStatus.FINAL,
+        is_default: bool = False,
+    ) -> None:
         self.price = price
+        self.status = status
+        self.is_default = is_default
 
     def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote:
-        return PriceQuote(self.price, currency, on)
+        return PriceQuote(self.price, currency, on, self.status, self.is_default)
 
 
 @pytest.fixture
