@@ -1,0 +1,85 @@
+import uuid
+from collections.abc import Iterator
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Any
+
+import pytest
+from django.apps import apps
+from django.utils import timezone
+
+from maud.modules.operations.models import PolicyBalance, PositionBalance
+from maud.modules.operations.ports import PriceQuote
+from maud.shared.clock import FixedClock, use_clock
+
+NOW = datetime(2026, 12, 4, 12, tzinfo=UTC)
+
+
+class StaticPriceReader:
+    def __init__(self, price: Decimal) -> None:
+        self.price = price
+
+    def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote:
+        return PriceQuote(self.price, currency, on)
+
+
+@pytest.fixture
+def operation_clock() -> Iterator[FixedClock]:
+    with use_clock(FixedClock(NOW)) as clock:
+        yield clock  # type: ignore[misc]
+
+
+@pytest.fixture
+def client_customer(db: object) -> Any:
+    Customer = apps.get_model("customers", "Customer")
+    return Customer.objects.create(external_reference="glina-cus-000123")
+
+
+@pytest.fixture
+def glina_customer(db: object) -> Any:
+    Customer = apps.get_model("customers", "Customer")
+    return Customer.objects.get(customer_type="GLINA")
+
+
+@pytest.fixture
+def policy(db: object) -> Any:
+    Policy = apps.get_model("policies", "Policy")
+    return Policy.objects.create(
+        management_policy_id=uuid.uuid4(),
+        product_code="202612000001",
+        name="Apólice A",
+        currency="USD",
+        synced_at=timezone.now(),
+    )
+
+
+@pytest.fixture
+def policy_balance(policy: Any) -> PolicyBalance:
+    return PolicyBalance.objects.create(
+        policy=policy,
+        issued_quantity=Decimal("1000"),
+        glina_quantity=Decimal("1000"),
+        reserved_quantity=Decimal("0"),
+        available_quantity=Decimal("1000"),
+    )
+
+
+@pytest.fixture
+def client_position(
+    client_customer: Any, policy: Any, policy_balance: PolicyBalance
+) -> PositionBalance:
+    policy_balance.glina_quantity = Decimal("800")
+    policy_balance.available_quantity = Decimal("800")
+    policy_balance.save(update_fields=["glina_quantity", "available_quantity", "updated_at"])
+    return PositionBalance.objects.create(
+        customer=client_customer,
+        policy=policy,
+        quantity=Decimal("200"),
+        reserved_quantity=Decimal("0"),
+        available_quantity=Decimal("200"),
+    )
+
+
+@pytest.fixture
+def price_reader() -> StaticPriceReader:
+    return StaticPriceReader(Decimal("10"))

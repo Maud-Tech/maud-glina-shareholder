@@ -14,17 +14,17 @@ Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: esco
 | Cliente | `Customer` | Quem se cadastrou na Glina. A Maud guarda só o id dele lá (`external_reference`), nenhum dado pessoal. O `id` é o `customer_id` que volta para a Glina. A própria Glina também é uma linha, de tipo `GLINA`. |
 | Tipo do cliente | `customer_type` (`CLIENT`, `GLINA`) | Cliente da Glina ou a própria Glina (uma só, sem referência externa). Identifica a Glina. |
 | Referência externa | `external_reference` | O id que a Glina usa para o cliente. Sempre existe no cliente e não se repete; vazia na linha da Glina. |
-| Apólice | `Policy` | Tem pedaços e um total conferido. Congela se o total conferido cair. O cadastro é do app de gestão; aqui fica a ligação pelo identificador de lá. |
+| Apólice | `Policy` | Identidade sincronizada do app de gestão, localizada pelo código compartilhado do produto. |
 | Identificador da apólice na gestão | `management_policy_id` | UUID da apólice no app de gestão, lido pela API de leitura dela. |
-| Quantidade da apólice | `total_pieces` | Quantidade total da apólice, como a gestão manda. A soma das cautelas do dia tem de bater. |
-| Preço da apólice | `unit_price` + `price_date` | Preço do pedaço numa data. Mora no app de gestão; boleta e posição pegam lá e gravam o valor e a data usados. |
+| Código do produto | `product_code` | Código numérico compartilhado entre gestão e passivo: `YYYYMM` + sequência mensal de seis dígitos. |
+| Preço da operação | `OperationPricing` | Versão imutável do preço, data de referência, quantidade calculada e resíduo. |
 | Boleta | `Operation` | Uma por operação: aporte, resgate, compra ou venda. O `id` é o `operation_id` que volta para a Glina. |
 | Tipo da boleta | `operation_type` (`CONTRIBUTION` 0, `REDEMPTION` 1, `BUY` 2, `SELL` 3) | Os números são os do contrato com a Glina. |
 | Status da boleta | `OperationStatus` (`RESERVED`, `CANCELED`, `SETTLED`, `EXPIRED`) | Reservada no clique do cliente; depois cancelada, liquidada ou expirada. |
-| Boleta ligada | `related_operation` | A outra ponta: venda da Glina ↔ compra do cliente. |
-| Cautela | `opening_operation` | Lote aberto por uma compra. Identificada pela boleta que a abriu. |
-| Jeito de escolher a cautela | `lot_method` (`FIFO`, `CHOSEN`) | Só na venda. `CHOSEN` = a venda aponta a cautela. |
-| Posição | `Position` | Foto diária por cautela (data de referência, data e preço da compra, quantidade, preço do dia), como a `closed_position` do mcore. |
+| Saldo da apólice | `PolicyBalance` | Projeção corrente das quantidades emitida, pertencente à Glina, reservada e disponível. |
+| Movimento da apólice | `PolicyMovement` | Revisão append-only dos deltas que explicam o saldo da apólice. |
+| Posição | `PositionBalance` | Projeção corrente da quantidade total, reservada e disponível de um cliente numa apólice. |
+| Movimento da posição | `PositionMovement` | Revisão append-only dos deltas que explicam a posição do cliente. |
 | Pedaço | _a definir_ | Tem um dono e um estado. A soma dos pedaços tem de ser igual ao total conferido. |
 | Reserva | _a definir_ | Pedaços separados para um cliente antes da confirmação. Expira. |
 | Negócio | _a definir_ | _a definir com o time_ |

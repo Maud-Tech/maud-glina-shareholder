@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-04 · operations, policies · ciclo completo de operações e saldos versionados
+- **O que mudou:** apólices ganharam código compartilhado de 12 dígitos e nome. As rotas de criar, liquidar e cancelar operações agora tratam aporte, resgate, compra e venda com reservas, saldos correntes, movimentos append-only, expiração da compra e reprecificação auditável. O preço temporário é `10` por adapter configurável.
+- **Por quê:** controlar estoque intraday e posição do cliente sem perder o histórico quando o preço altera a quantidade ([ADR 0011](adr/0011-versioned-operation-pricing.md)).
+- **Pendente / atenção:** o humano deve gerar e aplicar as migrations de `policies` e `operations`; a gestão ainda precisa expor a rota real de preço. Models, fachadas, API, acceptance, contrato e instruções mudaram: avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-03 · customers · cadastro real de cliente e Glina padrão
 - **O que mudou:** `POST /api/v1/customers` agora grava um cliente com UUID interno e a referência textual recebida da Glina, protegido por chave de API e `Idempotency-Key`. Repetir a mesma chave devolve o mesmo cliente; referência já cadastrada com outra chave volta `409` com o UUID existente. A única linha `GLINA`, dona das apólices, é criada automaticamente após preparar o banco, sem rota pública.
 - **Por quê:** primeiro fluxo real do Gateway para o Shareholder; a Glina precisa cadastrar o cliente sem enviar dados pessoais.

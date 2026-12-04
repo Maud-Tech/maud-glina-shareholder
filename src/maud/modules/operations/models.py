@@ -1,33 +1,21 @@
-"""Boletas e posição diária por cautela, no modelo do mcore. Só este módulo escreve nestas tabelas.
-
-- Boleta (`Operation`): uma por operação. A Glina é dona das apólices: a compra de um cliente é
-  uma venda da Glina mais uma compra do cliente, ligadas por `related_operation`.
-- Posição (`Position`): foto diária por cautela, como a `closed_position` do mcore. Fechamento =
-  foto anterior + boletas liquidadas no dia. Cada linha aponta a boleta que abriu a cautela.
-
-Validar uma operação = última foto + boletas de hoje. O clique do cliente já cria a boleta
-reservada, e a quantidade sai do disponível nesse momento.
-
-Preço: vem do app de gestão (API de leitura), não fica tabela de preço no passivo. Boleta e posição
-gravam o valor e a data do preço usado.
-"""
+"""Ordens, precificações, saldos correntes e movimentos append-only."""
 
 import uuid
 
 from django.db import models
 from django.db.models import F, Q
 
-from maud.modules.operations.domain.operation import LotMethod, OperationStatus, OperationType
+from maud.modules.operations.domain.operation import OperationStatus, OperationType
+from maud.shared.db import append_only
 
-# Mesmas casas da apólice: quantidade com 8 (como `Shares`), preço com 12 (como chega da gestão),
-# valor financeiro com 8 (como o contrato com a Glina).
-QUANTITY_DIGITS, QUANTITY_PLACES = 28, 8
+QUANTITY_DIGITS, QUANTITY_PLACES = 20, 8
 PRICE_DIGITS, PRICE_PLACES = 30, 12
-AMOUNT_DIGITS, AMOUNT_PLACES = 28, 8
+AMOUNT_DIGITS, AMOUNT_PLACES = 20, 2
+RESIDUAL_DIGITS, RESIDUAL_PLACES = 30, 12
 
 
 class Operation(models.Model):
-    """Boleta: aporte, resgate, compra ou venda de um cliente (ou da Glina) numa apólice."""
+    """Ordem original; seus dados econômicos não mudam depois do cadastro."""
 
     class Type(models.IntegerChoices):
         CONTRIBUTION = OperationType.CONTRIBUTION.value, "Aporte"
@@ -41,11 +29,6 @@ class Operation(models.Model):
         SETTLED = OperationStatus.SETTLED.value, "Liquidada"
         EXPIRED = OperationStatus.EXPIRED.value, "Expirada"
 
-    class Lot(models.TextChoices):
-        FIFO = LotMethod.FIFO.value, "FIFO"
-        CHOSEN = LotMethod.CHOSEN.value, "Cautela escolhida"
-
-    # É o `operation_id` que volta para a Glina.
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     operation_type = models.PositiveSmallIntegerField(choices=Type.choices)
     customer = models.ForeignKey(
@@ -54,41 +37,29 @@ class Operation(models.Model):
     policy = models.ForeignKey(
         "policies.Policy", on_delete=models.PROTECT, related_name="operations"
     )
-    # Preço usado, pego na gestão: o valor e a data a que ele se refere. Data, preço e quantidade
-    # andam juntos: vazios só enquanto a gestão não tem preço para a apólice.
-    price_date = models.DateField(null=True, blank=True)
-    unit_price = models.DecimalField(
-        max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES, null=True, blank=True
-    )
-    quantity = models.DecimalField(
-        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, null=True, blank=True
-    )
-    # Valor financeiro que a Glina mandou (`amount`).
     total_amount = models.DecimalField(max_digits=AMOUNT_DIGITS, decimal_places=AMOUNT_PLACES)
     currency = models.CharField(max_length=3)
-    # A outra ponta: venda da Glina ↔ compra do cliente (e o espelho na venda do cliente).
-    related_operation = models.ForeignKey(
-        "self", on_delete=models.PROTECT, related_name="+", null=True, blank=True
-    )
-    # Só na venda: como escolher a cautela (vazio nas outras). CHOSEN = a venda aponta a cautela.
-    lot_method = models.CharField(max_length=10, choices=Lot.choices, blank=True, default="")
-    # Cautela de onde a venda sai: a boleta de compra que abriu a cautela.
-    opening_operation = models.ForeignKey(
-        "self", on_delete=models.PROTECT, related_name="sales", null=True, blank=True
-    )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RESERVED)
     reserved_until = models.DateTimeField(null=True, blank=True)
     trade_date = models.DateField()
     settlement_date = models.DateField(null=True, blank=True)
+    paid_amount = models.DecimalField(
+        max_digits=AMOUNT_DIGITS, decimal_places=AMOUNT_PLACES, null=True, blank=True
+    )
+    paid_currency = models.CharField(max_length=3, blank=True, default="")
+    paid_at = models.DateTimeField(null=True, blank=True)
+    payment_reference = models.CharField(max_length=255, unique=True, null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "boleta"
-        verbose_name_plural = "boletas"
+        verbose_name = "operação"
+        verbose_name_plural = "operações"
         indexes = [
             models.Index(fields=["policy", "trade_date"], name="ix_operation_policy_trade"),
             models.Index(fields=["customer", "trade_date"], name="ix_operation_customer_trade"),
+            models.Index(fields=["status", "reserved_until"], name="ix_operation_expiration"),
         ]
         constraints = [
             models.CheckConstraint(
@@ -100,43 +71,19 @@ class Operation(models.Model):
                 name="ck_operation_status_valid",
             ),
             models.CheckConstraint(
-                condition=Q(lot_method="") | Q(lot_method__in=[item.value for item in LotMethod]),
-                name="ck_operation_lot_method_valid",
-            ),
-            models.CheckConstraint(
                 condition=Q(total_amount__gt=0), name="ck_operation_total_amount_positive"
             ),
             models.CheckConstraint(
-                condition=Q(currency__regex=r"^[A-Z]{3}$"), name="ck_operation_currency_format"
+                condition=Q(currency__regex=r"^[A-Z]{3}$"),
+                name="ck_operation_currency_format",
             ),
             models.CheckConstraint(
-                condition=Q(price_date__isnull=True, unit_price__isnull=True, quantity__isnull=True)
-                | Q(
-                    price_date__isnull=False,
-                    unit_price__isnull=False,
-                    unit_price__gt=0,
-                    quantity__isnull=False,
-                    quantity__gt=0,
-                ),
-                name="ck_operation_price_and_quantity_together",
-            ),
-            # Cautela apontada ⇔ método CHOSEN.
-            models.CheckConstraint(
-                condition=Q(opening_operation__isnull=True) | Q(lot_method=LotMethod.CHOSEN.value),
-                name="ck_operation_opening_operation_needs_chosen_lot",
-            ),
-            models.CheckConstraint(
-                condition=~Q(lot_method=LotMethod.CHOSEN.value)
-                | Q(opening_operation__isnull=False),
-                name="ck_operation_chosen_lot_needs_opening_operation",
+                condition=Q(paid_currency="") | Q(paid_currency__regex=r"^[A-Z]{3}$"),
+                name="ck_operation_paid_currency_format",
             ),
             models.CheckConstraint(
                 condition=Q(settlement_date__isnull=True) | Q(settlement_date__gte=F("trade_date")),
                 name="ck_operation_settlement_not_before_trade",
-            ),
-            models.CheckConstraint(
-                condition=Q(related_operation__isnull=True) | ~Q(related_operation=F("id")),
-                name="ck_operation_not_related_to_itself",
             ),
         ]
 
@@ -144,56 +91,265 @@ class Operation(models.Model):
         return f"{self.get_operation_type_display()} {self.customer} {self.policy} ({self.status})"
 
 
-class Position(models.Model):
-    """Foto de um dia de uma cautela: quanto o cliente tem, comprado quando e a que preço."""
+@append_only
+class OperationPricing(models.Model):
+    """Versão imutável do preço e da quantidade calculada para uma operação."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    # Data de referência da foto.
-    position_date = models.DateField()
-    customer = models.ForeignKey(
-        "customers.Customer", on_delete=models.PROTECT, related_name="positions"
-    )
-    policy = models.ForeignKey(
-        "policies.Policy", on_delete=models.PROTECT, related_name="positions"
-    )
-    # Boleta que abriu a cautela: o nome estável dela de um dia para o outro.
-    opening_operation = models.ForeignKey(
-        Operation, on_delete=models.PROTECT, related_name="positions"
-    )
-    open_date = models.DateField()
-    open_price = models.DecimalField(max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES)
-    quantity = models.DecimalField(max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES)
-    # Preço do dia, pego na gestão, e a data a que ele se refere (o último até a data da foto).
-    current_price = models.DecimalField(max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES)
+    operation = models.ForeignKey(Operation, on_delete=models.PROTECT, related_name="pricings")
+    version = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=PRICE_DIGITS, decimal_places=PRICE_PLACES)
     price_reference_date = models.DateField()
+    quantity = models.DecimalField(max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES)
+    rounding_residual = models.DecimalField(
+        max_digits=RESIDUAL_DIGITS, decimal_places=RESIDUAL_PLACES
+    )
+    reason = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "posição"
-        verbose_name_plural = "posições"
-        indexes = [
-            models.Index(fields=["policy", "position_date"], name="ix_position_policy_date"),
-            models.Index(fields=["customer", "position_date"], name="ix_position_customer_date"),
-        ]
         constraints = [
-            # Uma linha por cautela por dia.
             models.UniqueConstraint(
-                fields=["position_date", "opening_operation"], name="uq_position_date_lot"
+                fields=["operation", "version"], name="uq_operation_pricing_version"
             ),
             models.CheckConstraint(
-                condition=Q(quantity__gt=0), name="ck_position_quantity_positive"
+                condition=Q(version__gt=0), name="ck_operation_pricing_version_positive"
             ),
             models.CheckConstraint(
-                condition=Q(open_price__gt=0) & Q(current_price__gt=0),
-                name="ck_position_prices_positive",
+                condition=Q(unit_price__gt=0), name="ck_operation_pricing_price_positive"
             ),
             models.CheckConstraint(
-                condition=Q(open_date__lte=F("position_date"))
-                & Q(price_reference_date__lte=F("position_date")),
-                name="ck_position_dates_not_after_position_date",
+                condition=Q(quantity__gt=0), name="ck_operation_pricing_quantity_positive"
+            ),
+            models.CheckConstraint(
+                condition=Q(rounding_residual__gte=0),
+                name="ck_operation_pricing_residual_nonnegative",
             ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.position_date} {self.customer} {self.policy}: {self.quantity}"
+        return f"{self.operation_id} v{self.version}"
+
+
+class PolicyBalance(models.Model):
+    """Saldo corrente agregado da apólice."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    policy = models.OneToOneField(
+        "policies.Policy", on_delete=models.PROTECT, related_name="balance"
+    )
+    issued_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    glina_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    reserved_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    available_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    version = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(issued_quantity__gte=0), name="ck_policy_balance_issued_nonnegative"
+            ),
+            models.CheckConstraint(
+                condition=Q(glina_quantity__gte=0), name="ck_policy_balance_glina_nonnegative"
+            ),
+            models.CheckConstraint(
+                condition=Q(reserved_quantity__gte=0),
+                name="ck_policy_balance_reserved_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(available_quantity__gte=0),
+                name="ck_policy_balance_available_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(glina_quantity__lte=F("issued_quantity")),
+                name="ck_policy_balance_glina_within_issued",
+            ),
+            models.CheckConstraint(
+                condition=Q(reserved_quantity__lte=F("glina_quantity")),
+                name="ck_policy_balance_reserved_within_glina",
+            ),
+            models.CheckConstraint(
+                condition=Q(available_quantity=F("glina_quantity") - F("reserved_quantity")),
+                name="ck_policy_balance_available_formula",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.policy}: {self.available_quantity}"
+
+
+class PositionBalance(models.Model):
+    """Quantidade corrente de um cliente em uma apólice."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    customer = models.ForeignKey(
+        "customers.Customer", on_delete=models.PROTECT, related_name="position_balances"
+    )
+    policy = models.ForeignKey(
+        "policies.Policy", on_delete=models.PROTECT, related_name="position_balances"
+    )
+    quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    reserved_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    available_quantity = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    version = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["customer", "policy"], name="uq_position_balance_customer_policy"
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=0), name="ck_position_balance_quantity_nonnegative"
+            ),
+            models.CheckConstraint(
+                condition=Q(reserved_quantity__gte=0),
+                name="ck_position_balance_reserved_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(available_quantity__gte=0),
+                name="ck_position_balance_available_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(reserved_quantity__lte=F("quantity")),
+                name="ck_position_balance_reserved_within_quantity",
+            ),
+            models.CheckConstraint(
+                condition=Q(available_quantity=F("quantity") - F("reserved_quantity")),
+                name="ck_position_balance_available_formula",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.customer} · {self.policy}: {self.available_quantity}"
+
+
+class MovementPhase(models.TextChoices):
+    RESERVATION = "RESERVATION", "Reserva"
+    SETTLEMENT = "SETTLEMENT", "Liquidação"
+    RELEASE = "RELEASE", "Liberação"
+
+
+@append_only
+class PolicyMovement(models.Model):
+    """Revisão imutável do efeito de uma operação no saldo da apólice."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    operation = models.ForeignKey(
+        Operation, on_delete=models.PROTECT, related_name="policy_movements"
+    )
+    pricing = models.ForeignKey(
+        OperationPricing, on_delete=models.PROTECT, related_name="policy_movements"
+    )
+    policy = models.ForeignKey(
+        "policies.Policy", on_delete=models.PROTECT, related_name="movements"
+    )
+    phase = models.CharField(max_length=12, choices=MovementPhase.choices)
+    revision = models.PositiveIntegerField()
+    issued_delta = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    glina_delta = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    reserved_delta = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    effective_at = models.DateTimeField()
+    recorded_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["policy", "effective_at"], name="ix_policy_movement_effective")
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["operation", "phase", "revision"],
+                name="uq_policy_movement_revision",
+            ),
+            models.CheckConstraint(
+                condition=Q(revision__gt=0), name="ck_policy_movement_revision_positive"
+            ),
+            models.CheckConstraint(
+                condition=~Q(issued_delta=0, glina_delta=0, reserved_delta=0),
+                name="ck_policy_movement_has_effect",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.operation_id} {self.phase} r{self.revision}"
+
+
+@append_only
+class PositionMovement(models.Model):
+    """Revisão imutável do efeito de uma operação na posição do cliente."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    operation = models.ForeignKey(
+        Operation, on_delete=models.PROTECT, related_name="position_movements"
+    )
+    pricing = models.ForeignKey(
+        OperationPricing, on_delete=models.PROTECT, related_name="position_movements"
+    )
+    customer = models.ForeignKey(
+        "customers.Customer", on_delete=models.PROTECT, related_name="position_movements"
+    )
+    policy = models.ForeignKey(
+        "policies.Policy", on_delete=models.PROTECT, related_name="position_movements"
+    )
+    phase = models.CharField(max_length=12, choices=MovementPhase.choices)
+    revision = models.PositiveIntegerField()
+    quantity_delta = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    reserved_delta = models.DecimalField(
+        max_digits=QUANTITY_DIGITS, decimal_places=QUANTITY_PLACES, default=0
+    )
+    effective_at = models.DateTimeField()
+    recorded_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["customer", "policy", "effective_at"],
+                name="ix_position_movement_effective",
+            )
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["operation", "phase", "revision"],
+                name="uq_position_movement_revision",
+            ),
+            models.CheckConstraint(
+                condition=Q(revision__gt=0), name="ck_position_movement_revision_positive"
+            ),
+            models.CheckConstraint(
+                condition=~Q(quantity_delta=0, reserved_delta=0),
+                name="ck_position_movement_has_effect",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.operation_id} {self.phase} r{self.revision}"

@@ -5,8 +5,6 @@ from maud.modules.policies.models import Policy
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
-    """Somente leitura: escrita só pelas slices do módulo."""
-
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
@@ -19,5 +17,11 @@ class ReadOnlyAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
 
 @admin.register(Policy)
 class PolicyAdmin(ReadOnlyAdmin):
-    list_display = ("management_policy_id", "total_pieces", "synced_at", "created_at")
-    search_fields = ("management_policy_id",)
+    list_display = (
+        "product_code",
+        "name",
+        "currency",
+        "management_policy_id",
+        "synced_at",
+    )
+    search_fields = ("product_code", "name", "management_policy_id")

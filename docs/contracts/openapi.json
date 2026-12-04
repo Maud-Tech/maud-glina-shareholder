@@ -166,6 +166,112 @@
           }
         ]
       }
+    },
+    "/api/v1/operations/{operation_id}/status": {
+      "post": {
+        "operationId": "operations_post_operation_status",
+        "summary": "Liquidar ou cancelar operação",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "maxLength": 200,
+              "title": "Idempotency-Key",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "operations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOperationStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/operations": {
+      "post": {
+        "operationId": "operations_post_operation",
+        "summary": "Criar operação",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "maxLength": 200,
+              "title": "Idempotency-Key",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "operations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOperationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -291,6 +397,206 @@
         ],
         "title": "RegisterCustomerRequest",
         "type": "object"
+      },
+      "OperationStatusResponse": {
+        "properties": {
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "status"
+        ],
+        "title": "OperationStatusResponse",
+        "type": "object"
+      },
+      "ChangeOperationStatusRequest": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "integer"
+          },
+          "paid_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "payment_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Reference"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ChangeOperationStatusRequest",
+        "type": "object"
+      },
+      "OperationResponse": {
+        "properties": {
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "string"
+          },
+          "price_reference_date": {
+            "format": "date",
+            "title": "Price Reference Date",
+            "type": "string"
+          },
+          "reserved_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserved Until"
+          }
+        },
+        "required": [
+          "operation_id",
+          "status",
+          "quantity",
+          "unit_price",
+          "price_reference_date",
+          "reserved_until"
+        ],
+        "title": "OperationResponse",
+        "type": "object"
+      },
+      "CreateOperationRequest": {
+        "properties": {
+          "customer_type": {
+            "$ref": "#/components/schemas/CustomerType"
+          },
+          "customer_external_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer External Reference"
+          },
+          "product_code": {
+            "title": "Product Code",
+            "type": "string"
+          },
+          "operation_type": {
+            "$ref": "#/components/schemas/OperationType"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_type",
+          "product_code",
+          "operation_type",
+          "amount",
+          "currency"
+        ],
+        "title": "CreateOperationRequest",
+        "type": "object"
+      },
+      "CustomerType": {
+        "enum": [
+          "CLIENT",
+          "GLINA"
+        ],
+        "title": "CustomerType",
+        "type": "string"
+      },
+      "OperationType": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "title": "OperationType",
+        "type": "integer"
       }
     },
     "securitySchemes": {

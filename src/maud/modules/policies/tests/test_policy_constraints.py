@@ -1,36 +1,38 @@
-"""O banco recusa sozinho o que as regras da apólice proíbem (constraints de models.py)."""
-
 import uuid
-from datetime import datetime
-from decimal import Decimal
 
 import pytest
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
+from django.utils import timezone
 
 from maud.modules.policies.models import Policy
 
 pytestmark = pytest.mark.django_db
 
-SYNCED_AT = datetime.fromisoformat("2026-12-02T09:00:00+00:00")
+
+def policy_fields(**overrides: object) -> dict[str, object]:
+    fields: dict[str, object] = {
+        "management_policy_id": uuid.uuid4(),
+        "product_code": "202612000001",
+        "name": "Apólice A",
+        "currency": "USD",
+        "synced_at": timezone.now(),
+    }
+    fields.update(overrides)
+    return fields
 
 
-def new_policy(total_pieces: str = "1000") -> Policy:
-    return Policy.objects.create(
-        management_policy_id=uuid.uuid4(), total_pieces=Decimal(total_pieces), synced_at=SYNCED_AT
-    )
+def test_policy_accepts_unique_twelve_digit_product_code() -> None:
+    policy = Policy.objects.create(**policy_fields())
+    assert policy.product_code == "202612000001"
 
 
-def test_duplicate_management_policy_id_is_rejected() -> None:
-    policy = new_policy()
+@pytest.mark.parametrize("code", ["2026121", "20261200000A", "2026120000012"])
+def test_policy_rejects_invalid_product_code(code: str) -> None:
+    with pytest.raises(DatabaseError), transaction.atomic():
+        Policy.objects.create(**policy_fields(product_code=code))
+
+
+def test_duplicate_product_code_is_rejected() -> None:
+    Policy.objects.create(**policy_fields())
     with pytest.raises(IntegrityError), transaction.atomic():
-        Policy.objects.create(
-            management_policy_id=policy.management_policy_id,
-            total_pieces=Decimal("1"),
-            synced_at=SYNCED_AT,
-        )
-
-
-@pytest.mark.parametrize("total_pieces", ["0", "-1"])
-def test_policy_without_positive_total_pieces_is_rejected(total_pieces: str) -> None:
-    with pytest.raises(IntegrityError), transaction.atomic():
-        new_policy(total_pieces)
+        Policy.objects.create(**policy_fields())

@@ -1,28 +1,20 @@
-# policies: apólices do lado do passivo
+# policies: identidade sincronizada das apólices
 
-Responsável por: uma linha por apólice, com o identificador dela no app de gestão
-(`management_policy_id`) e a quantidade total (`total_pieces`). O worker do passivo lê a API da
-gestão e grava aqui.
-Não faz: cadastro da apólice (número, seguradora, vigência) nem o preço, que são do app de gestão
-(boleta e posição pegam o preço lá); boletas e posição (`operations`).
+Responsável por uma linha por apólice, sincronizada da gestão. Operações localizam a apólice pelo
+`product_code` compartilhado; o UUID da gestão continua guardado para integração técnica.
 
-Não depende de nenhum módulo. `operations` depende dele (boleta e posição apontam para a apólice).
+Não faz: preço, quantidade emitida, estoque da Glina, posição ou movimentos. Tudo isso é do módulo
+`operations`.
 
 ## Invariantes
-- `id` é UUID gerado aqui. `management_policy_id` é único e nunca muda.
-- Tudo vem pela API de leitura da gestão, nunca do banco dela (ADR 0008).
-- `total_pieces` > 0. A soma das cautelas da apólice no dia tem de bater com ele.
-- Sem tabela de preço: o preço mora na gestão.
-- Escrita só pelas slices; o admin é somente leitura.
+- `id` é UUID local; `management_policy_id` e `product_code` são únicos.
+- `product_code` tem exatamente 12 dígitos: `YYYYMM` + sequência mensal de seis dígitos.
+- `name` é separado do código e `currency` tem três letras maiúsculas.
+- Tudo vem pela API de leitura da gestão, nunca pelo banco dela.
+- Admin somente leitura.
 
-## Em aberto
-- Formato da quantidade e do preço que a gestão manda.
-
-## Fachada (api.py)
-_(vazia: preencher conforme outros módulos precisarem de algo daqui)_
+## Fachada
+- `get_policy_by_product_code`: valida o código e devolve dados simples da apólice.
 
 ## Slices
-_(nenhuma ainda)_
-
-## domain/
-_(vazio)_
+_(sincronização ainda não implementada; o cadastro local é preparado pelo humano nesta fase)_

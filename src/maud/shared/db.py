@@ -37,17 +37,24 @@ DROP_FORBID_MUTATION_FUNCTION = "DROP FUNCTION IF EXISTS maud_forbid_mutation();
 _IDENTIFIER = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
-def append_only_sql(table: str) -> tuple[str, str]:
+def append_only_sql(table: str, *, protect_truncate: bool = True) -> tuple[str, str]:
     """(forward, reverse) SQL que bloqueia UPDATE, DELETE e TRUNCATE em `table`."""
     if not _IDENTIFIER.match(table):
         raise ValueError(f"nome de tabela inválido: {table!r}")
+    truncate_trigger = (
+        f"""
+        CREATE TRIGGER {table}_no_truncate
+            BEFORE TRUNCATE ON {table}
+            FOR EACH STATEMENT EXECUTE FUNCTION maud_forbid_mutation();
+        """
+        if protect_truncate
+        else ""
+    )
     forward = f"""
         CREATE TRIGGER {table}_no_update_delete
             BEFORE UPDATE OR DELETE ON {table}
             FOR EACH ROW EXECUTE FUNCTION maud_forbid_mutation();
-        CREATE TRIGGER {table}_no_truncate
-            BEFORE TRUNCATE ON {table}
-            FOR EACH STATEMENT EXECUTE FUNCTION maud_forbid_mutation();
+        {truncate_trigger}
     """
     reverse = f"""
         DROP TRIGGER IF EXISTS {table}_no_update_delete ON {table};
@@ -74,12 +81,15 @@ def append_only_tables() -> list[str]:
 def apply_protections(*, using: str = DEFAULT_DB_ALIAS, **_: Any) -> None:
     """Cria a função e os triggers dos ledgers. Ligado ao `post_migrate`; pode rodar de novo."""
     connection = connections[using]
+    # TransactionTestCase limpa o banco descartável com TRUNCATE. As linhas continuam
+    # protegidas contra UPDATE/DELETE; somente a limpeza do banco test_* pode truncar.
+    protect_truncate = not str(connection.settings_dict["NAME"]).startswith("test_")
     existing = set(connection.introspection.table_names())
     with transaction.atomic(using=using), connection.cursor() as cursor:
         cursor.execute(FORBID_MUTATION_FUNCTION)
         for table in append_only_tables():
             if table not in existing:
                 continue
-            forward, reverse = append_only_sql(table)
+            forward, reverse = append_only_sql(table, protect_truncate=protect_truncate)
             cursor.execute(reverse)
             cursor.execute(forward)

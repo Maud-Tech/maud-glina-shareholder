@@ -46,6 +46,10 @@ if DEBUG and not MAUD_API_KEYS:
 WEBHOOK_URL = _env("WEBHOOK_URL")
 WEBHOOK_SECRET = _env("WEBHOOK_SECRET")
 
+# Operações: adapter temporário de preço e prazo corrido da reserva de compra.
+MOCK_POLICY_PRICE = _env("MOCK_POLICY_PRICE", "10")
+BUY_RESERVATION_DAYS = int(_env("BUY_RESERVATION_DAYS", "10"))
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
