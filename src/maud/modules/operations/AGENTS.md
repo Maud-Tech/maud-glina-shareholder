@@ -23,6 +23,7 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 ## Slices
 - `create_operation`: `POST /api/v1/operations`; precifica e cria a reserva idempotente.
 - `change_operation_status`: `POST /api/v1/operations/{id}/status`; liquida ou cancela.
+- `list_operations`: `GET /api/v1/operations`; período obrigatório por `trade_date`, filtros opcionais e histórico completo de precificações.
 - `expire_buy_reservations`: job que expira compras vencidas e libera estoque.
 - `reprice_operation`: comando interno que versiona preço, quantidade e movimentos.
 

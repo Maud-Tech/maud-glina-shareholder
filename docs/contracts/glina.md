@@ -51,6 +51,15 @@ Cancelamento:
 
 Financeiro e moeda da liquidação devem ser iguais aos originais. Estados finais não mudam.
 
+## Consultar operações
+
+`GET /api/v1/operations?start_date=2026-12-01&end_date=2026-12-31`
+
+O período é obrigatório, inclusivo sobre `trade_date` e limitado a 366 dias. Filtros opcionais:
+`customer_external_reference`, `product_code` e `status` (`RESERVED`, `SETTLED`, `CANCELED` ou
+`EXPIRED`). Cada item devolve todos os dados da operação e `pricing_versions` em ordem crescente;
+a versão de maior número é a vigente.
+
 ## Preço da gestão
 
 Antes de criar a operação, o Shareholder consulta:
@@ -60,3 +69,4 @@ Antes de criar a operação, o Shareholder consulta:
 com `X-Api-Key`. `PRELIMINARY` e `FINAL` são aceitos e gravados em `OperationPricing` junto de
 `is_default`. O fallback `10` pertence temporariamente ao Management e sempre chega marcado como
 `PRELIMINARY` e `is_default=true`; não há fallback silencioso para erro de rede ou contrato.
+`unit_price` chega como texto JSON com exatamente 12 casas decimais.

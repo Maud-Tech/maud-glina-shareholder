@@ -48,7 +48,7 @@ def settle_body(reference: str) -> dict:
         "action": 1,
         "paid_amount": "1000.00",
         "currency": "USD",
-        "paid_at": "2026-12-04T14:20:00Z",
+        "paid_at": timezone.now().isoformat(),
         "payment_reference": reference,
     }
 

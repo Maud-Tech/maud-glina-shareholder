@@ -23,6 +23,7 @@ class AcceptancePriceReader:
 @pytest.fixture(autouse=True)
 def management_price() -> Iterator[None]:
     """Aceitação do Shareholder isola o contrato; o cliente HTTP tem testes próprios."""
+    __import__("maud.config.api")
     previous: PriceReader | None
     try:
         previous = get_price_reader()

@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-07 · operations · consulta completa por período
+- **O que mudou:** `GET /api/v1/operations` exige período inclusivo por `trade_date`, aceita filtros opcionais por cliente, apólice e status e devolve todos os dados da operação com o histórico de precificações.
+- **Por quê:** fundir listagem e detalhe numa única rota para a Glina consultar operações e reprocessamentos.
+- **Pendente / atenção:** o Gateway ainda precisa encaminhar a consulta. Contrato, acceptance e instruções mudaram: avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-04 · operations, integration · preço consultado no Management
 - **O que mudou:** a criação de operações consulta a API interna de preço e grava em `OperationPricing` se a versão era provisória/definitiva e se veio do fallback temporário.
 - **Por quê:** integrar os dois apps agora, mantendo o valor `10` explícito até o cálculo real ficar pronto.
