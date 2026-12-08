@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-08 · operations · posição do cliente por período
+- **O que mudou:** `GET /api/v1/positions?customer_external_reference=&start_date=&end_date=` devolve a posição do cliente uma linha por dia e por apólice (com zero quando não tem nada), com quantidade total, reservada e disponível no fim do dia (UTC), id da posição, preço do dia lido da gestão e `market_value` = quantidade × preço, exato.
+- **Por quê:** a Glina precisa consultar a posição do cliente dela num dia ou num período. A quantidade de cada dia sai da soma dos movimentos (já com as reprecificações), porque o saldo corrente só guarda o hoje.
+- **Pendente / atenção:** o valor sai sem arredondar, com todas as casas (pedido do Walter), diferente do financeiro das operações (duas casas). Um preço por dia e apólice é pedido à gestão: período longo com muitas apólices faz muitas chamadas. Gestão sem preço ou fora do ar → `503 price_unavailable`. Mudou `config/api.py`: avisar o time.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-07 · operations · consulta completa por período
 - **O que mudou:** `GET /api/v1/operations` exige período inclusivo por `trade_date`, aceita filtros opcionais por cliente, apólice e status e devolve todos os dados da operação com o histórico de precificações.
 - **Por quê:** fundir listagem e detalhe numa única rota para a Glina consultar operações e reprocessamentos.

@@ -25,6 +25,8 @@ Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: esco
 | Movimento da apólice | `PolicyMovement` | Revisão append-only dos deltas que explicam o saldo da apólice. |
 | Posição | `PositionBalance` | Projeção corrente da quantidade total, reservada e disponível de um cliente numa apólice. |
 | Movimento da posição | `PositionMovement` | Revisão append-only dos deltas que explicam a posição do cliente. |
+| Data da posição | `position_date` | O dia da posição consultada; a posição é a do fim do dia (UTC), somando os movimentos até a meia-noite. |
+| Valor da posição | `market_value` | Quantidade × preço do dia (lido da gestão), exato, com todas as casas decimais. |
 | Pedaço | _a definir_ | Tem um dono e um estado. A soma dos pedaços tem de ser igual ao total conferido. |
 | Reserva | _a definir_ | Pedaços separados para um cliente antes da confirmação. Expira. |
 | Negócio | _a definir_ | _a definir com o time_ |

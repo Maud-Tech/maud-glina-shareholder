@@ -52,6 +52,7 @@ configure_price_reader(
     )
 )
 api.add_router("/operations", operations_routes.router)
+api.add_router("/positions", operations_routes.positions_router)
 
 
 def _error(request: HttpRequest, exc: DomainError, status: int) -> HttpResponse:

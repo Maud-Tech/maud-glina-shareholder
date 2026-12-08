@@ -13,7 +13,8 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 - Compra reserva estoque da Glina; venda e resgate do cliente reservam posição; resgate da Glina
   reserva estoque. Aporte só altera saldo quando liquidado.
 - Compra expira após `BUY_RESERVATION_DAYS` dias corridos; os demais tipos não expiram sozinhos.
-- Financeiro é truncado em duas casas. Quantidade é truncada em oito casas.
+- Financeiro é truncado em duas casas. Quantidade é truncada em oito casas. Exceção: o valor da
+  posição (`market_value`) sai exato, com todas as casas (pedido do responsável em 08/12/2026).
 - `OperationPricing`, `PolicyMovement` e `PositionMovement` são append-only.
 - `PolicyBalance` e `PositionBalance` são projeções correntes mutáveis, sempre alteradas na mesma
   transação dos movimentos e sob `select_for_update` quando há disputa.
@@ -26,6 +27,8 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 - `list_operations`: `GET /api/v1/operations`; período obrigatório por `trade_date`, filtros opcionais e histórico completo de precificações.
 - `expire_buy_reservations`: job que expira compras vencidas e libera estoque.
 - `reprice_operation`: comando interno que versiona preço, quantidade e movimentos.
+- `list_customer_positions`: `GET /api/v1/positions`; posição do cliente por período (uma linha por dia e apólice, com zero), com o preço do dia lido da gestão e o valor exato (quantidade × preço, sem arredondar).
 
 ## domain
 - `operation.py`: participantes, tipos, truncamento, cálculo da quantidade e efeitos nos saldos.
+- `position.py`: posição no fim de cada dia (UTC) somando os movimentos, e valor exato da posição.

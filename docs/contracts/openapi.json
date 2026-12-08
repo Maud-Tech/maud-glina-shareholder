@@ -387,6 +387,98 @@
           }
         ]
       }
+    },
+    "/api/v1/positions": {
+      "get": {
+        "operationId": "operations_get_customer_positions",
+        "summary": "Consultar posição do cliente por período",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_external_reference",
+            "schema": {
+              "title": "Customer External Reference",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "start_date",
+            "schema": {
+              "format": "date",
+              "title": "Start Date",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "end_date",
+            "schema": {
+              "format": "date",
+              "title": "End Date",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PositionListItem"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionQueryErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionQueryErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionQueryErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Posição de um cliente da Glina por período: uma linha por dia e por apólice.\n\n`customer_external_reference`, `start_date` e `end_date` são obrigatórios; as datas no formato\n`AAAA-MM-DD`, podendo ser o mesmo dia, com intervalo máximo de 366 dias. Toda apólice em que o\ncliente já teve movimento aparece em todos os dias, com zero quando não há nada.\n\nCada linha traz a quantidade total, reservada e disponível no fim do dia (UTC), o preço do dia lido\nda gestão e o valor (`market_value` = quantidade × preço), exato, com todas as casas decimais.",
+        "tags": [
+          "positions"
+        ],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -978,6 +1070,112 @@
           "message"
         ],
         "title": "OperationQueryErrorResponse",
+        "type": "object"
+      },
+      "PositionListItem": {
+        "properties": {
+          "position_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Id"
+          },
+          "position_date": {
+            "format": "date",
+            "title": "Position Date",
+            "type": "string"
+          },
+          "customer_external_reference": {
+            "title": "Customer External Reference",
+            "type": "string"
+          },
+          "product_code": {
+            "title": "Product Code",
+            "type": "string"
+          },
+          "policy_name": {
+            "title": "Policy Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "reserved_quantity": {
+            "title": "Reserved Quantity",
+            "type": "string"
+          },
+          "available_quantity": {
+            "title": "Available Quantity",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "price_reference_date": {
+            "format": "date",
+            "title": "Price Reference Date",
+            "type": "string"
+          },
+          "price_status": {
+            "title": "Price Status",
+            "type": "string"
+          },
+          "is_default_price": {
+            "title": "Is Default Price",
+            "type": "boolean"
+          },
+          "market_value": {
+            "title": "Market Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "position_date",
+          "customer_external_reference",
+          "product_code",
+          "policy_name",
+          "quantity",
+          "reserved_quantity",
+          "available_quantity",
+          "unit_price",
+          "currency",
+          "price_reference_date",
+          "price_status",
+          "is_default_price",
+          "market_value"
+        ],
+        "title": "PositionListItem",
+        "type": "object"
+      },
+      "PositionQueryErrorResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PositionQueryErrorResponse",
         "type": "object"
       }
     },

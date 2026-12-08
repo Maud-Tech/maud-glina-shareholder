@@ -6,7 +6,10 @@ Slice nova com rota HTTP = uma linha de import aqui.
 
 from maud.modules.operations.features.change_operation_status import endpoint as _status  # noqa: F401
 from maud.modules.operations.features.create_operation import endpoint as _create  # noqa: F401
+from maud.modules.operations.features.list_customer_positions import (  # noqa: F401
+    endpoint as _positions,
+)
 from maud.modules.operations.features.list_operations import endpoint as _list  # noqa: F401
-from maud.modules.operations.router import router
+from maud.modules.operations.router import positions_router, router
 
-__all__ = ["router"]
+__all__ = ["positions_router", "router"]
