@@ -110,6 +110,36 @@
       }
     },
     "/api/v1/customers": {
+      "get": {
+        "operationId": "customers_get_customers",
+        "summary": "Listar clientes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerListItem"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Todos os clientes da Glina cadastrados no passivo, do mais antigo para o mais novo: id interno (`customer_id`), id do cliente na Glina (`external_reference`) e data do cadastro. A própria Glina não aparece. Sem cliente, a lista vem vazia.",
+        "tags": [
+          "customers"
+        ],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      },
       "post": {
         "operationId": "customers_post_customer",
         "summary": "Cadastrar cliente",
@@ -542,6 +572,31 @@
           "is_active"
         ],
         "title": "ItemListItem",
+        "type": "object"
+      },
+      "CustomerListItem": {
+        "properties": {
+          "customer_id": {
+            "format": "uuid",
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "external_reference": {
+            "title": "External Reference",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "external_reference",
+          "created_at"
+        ],
+        "title": "CustomerListItem",
         "type": "object"
       },
       "CustomerResponse": {

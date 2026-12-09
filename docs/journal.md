@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-09 · customers · lista de clientes
+- **O que mudou:** `GET /api/v1/customers` devolve todos os clientes da Glina cadastrados no passivo, do mais antigo para o mais novo: `customer_id`, `external_reference` e `created_at`. A linha da própria Glina não sai.
+- **Por quê:** pedido do Victor, para o Gateway repassar a lista de clientes à Glina.
+- **Pendente / atenção:** sem paginação; se a base crescer muito, combinar `limit`/`offset`. Contrato (`openapi.json`) e acceptance novos: avisar o time.
+- **Autor:** Victor (+ IA)
+
 ## 2026-12-08 · operations · posição do cliente por período
 - **O que mudou:** `GET /api/v1/positions?customer_external_reference=&start_date=&end_date=` devolve a posição do cliente uma linha por dia e por apólice (com zero quando não tem nada), com quantidade total, reservada e disponível no fim do dia (UTC), id da posição, preço do dia lido da gestão e `market_value` = quantidade × preço, exato.
 - **Por quê:** a Glina precisa consultar a posição do cliente dela num dia ou num período. A quantidade de cada dia sai da soma dos movimentos (já com as reprecificações), porque o saldo corrente só guarda o hoje.
