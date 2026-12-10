@@ -1,3 +1,4 @@
+import json
 import urllib.error
 from datetime import date
 from decimal import Decimal
@@ -7,7 +8,9 @@ from typing import Any
 import pytest
 
 from maud.integration.adapters.management.client import (
+    ManagementPolicyReader,
     ManagementPriceReader,
+    map_policy_response,
     map_price_response,
 )
 from maud.modules.operations.ports import PriceReadError
@@ -79,6 +82,45 @@ def test_management_request_uses_product_code_currency_date_and_key(
         "timeout": 7,
     }
     assert (quote.status, quote.is_default) == ("PRELIMINARY", True)
+
+
+def test_management_product_request_uses_exact_code_and_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, Any] = {}
+    payload = json.dumps(
+        {
+            "items": [
+                {
+                    "code": "202612000001",
+                    "name": "Glina USD Global",
+                    "base_currency": "USD",
+                    "policy_id": "79e5c94e-4cf9-416e-9604-e656bf6f5c03",
+                }
+            ],
+            "count": 1,
+        }
+    ).encode()
+
+    def open_request(request: Any, timeout: int) -> Response:
+        captured.update(url=request.full_url, key=request.headers["X-api-key"], timeout=timeout)
+        return Response(payload)
+
+    monkeypatch.setattr("urllib.request.urlopen", open_request)
+    source = ManagementPolicyReader("http://management:8000/", "secret", 7).get_by_product_code(
+        "202612000001"
+    )
+
+    assert captured == {
+        "url": "http://management:8000/api/v1/products?code=202612000001&limit=2&offset=0",
+        "key": "secret",
+        "timeout": 7,
+    }
+    assert source is not None and source.name == "Glina USD Global"
+
+
+def test_empty_product_response_is_not_found() -> None:
+    assert map_policy_response(b'{"items":[],"count":0}', "202612999999") is None
 
 
 @pytest.mark.parametrize(

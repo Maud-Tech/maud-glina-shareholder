@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-10 · policies · apólice sincronizada pelo código do produto
+- **O que mudou:** ao criar uma operação com um `product_code` ainda ausente localmente, o passivo consulta o produto na gestão e grava automaticamente a identidade técnica da apólice.
+- **Por quê:** o contrato público pede o código do produto; a Glina não deve conhecer nem cadastrar o UUID interno da apólice no passivo.
+- **Pendente / atenção:** depende do filtro `code` e dos dados de apólice em `GET /api/v1/products` do Management; publicar Management antes do passivo.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-09 · customers · lista de clientes
 - **O que mudou:** `GET /api/v1/customers` devolve todos os clientes da Glina cadastrados no passivo, do mais antigo para o mais novo: `customer_id`, `external_reference` e `created_at`. A linha da própria Glina não sai.
 - **Por quê:** pedido do Victor, para o Gateway repassar a lista de clientes à Glina.

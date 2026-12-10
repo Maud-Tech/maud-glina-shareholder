@@ -20,6 +20,10 @@ Todas as rotas abaixo exigem `X-Api-Key` e `Idempotency-Key`.
 Para a Glina, `customer_type` é `GLINA` e `customer_external_reference` é `null`. Aporte aceita
 somente Glina; compra e venda aceitam somente cliente; resgate aceita ambos.
 
+`product_code` é o código de 12 dígitos do produto na gestão. Se a identidade da apólice ainda
+não existir no passivo, ela é consultada no Management e sincronizada automaticamente; a Glina
+não envia UUID de apólice.
+
 Resposta `201`: `operation_id`, `status`, `quantity`, `unit_price`, `price_reference_date`,
 `price_status`, `is_default_price` e `reserved_until`. Compra nasce reservada por dez dias
 corridos; o prazo é configurável.

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from maud.modules.policies.models import Policy
+from maud.modules.policies.ports import PolicyReader, configure_policy_reader
 from maud.shared.errors import DomainError, NotFoundError
 
 
@@ -25,5 +26,18 @@ def get_policy_by_product_code(product_code: str) -> PolicyInfo:
         raise DomainError("Código do produto inválido.", code="product_code_invalid")
     policy = Policy.objects.filter(product_code=code).first()
     if policy is None:
-        raise NotFoundError("Apólice não encontrada.", code="policy_not_found")
+        from maud.modules.policies.features.sync_policy.handler import execute as sync_policy
+
+        try:
+            policy = sync_policy(code)
+        except RuntimeError as error:
+            raise NotFoundError("Apólice não encontrada.", code="policy_not_found") from error
     return PolicyInfo(policy.id, policy.product_code, policy.name, policy.currency)
+
+
+__all__ = [
+    "PolicyInfo",
+    "PolicyReader",
+    "configure_policy_reader",
+    "get_policy_by_product_code",
+]

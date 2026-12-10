@@ -17,4 +17,5 @@ Não faz: preço, quantidade emitida, estoque da Glina, posição ou movimentos.
 - `get_policy_by_product_code`: valida o código e devolve dados simples da apólice.
 
 ## Slices
-_(sincronização ainda não implementada; o cadastro local é preparado pelo humano nesta fase)_
+- `sync_policy`: quando uma operação usa um `product_code` ainda ausente localmente, consulta a
+  gestão e grava a identidade técnica da apólice antes de continuar.
