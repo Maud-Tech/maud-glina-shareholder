@@ -28,6 +28,7 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 - `expire_buy_reservations`: job que expira compras vencidas e libera estoque.
 - `reprice_operation`: comando interno que versiona preço, quantidade e movimentos.
 - `list_customer_positions`: `GET /api/v1/positions`; posição do cliente por período (uma linha por dia e apólice, com zero), com o preço do dia lido da gestão e o valor exato (quantidade × preço, sem arredondar).
+- `get_product_balance`: `GET /api/v1/products/{product_code}/balance`; saldo corrente emitido, da Glina, reservado e disponível para venda, sem alterar a projeção.
 
 ## domain
 - `operation.py`: participantes, tipos, truncamento, cálculo da quantidade e efeitos nos saldos.

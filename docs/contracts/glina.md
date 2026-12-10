@@ -103,6 +103,26 @@ zero quando não há nada.
   Mais de 366 dias: `400 date_range_too_large`. Gestão sem preço ou fora do ar:
   `503 price_unavailable`.
 
+## Consultar saldo disponível do produto
+
+`GET /api/v1/products/202612000001/balance`
+
+Resposta `200`:
+
+```json
+{
+  "product_code": "202612000001",
+  "issued_quantity": "1000.00000000",
+  "glina_quantity": "700.00000000",
+  "reserved_quantity": "100.00000000",
+  "available_quantity": "600.00000000"
+}
+```
+
+`available_quantity` é o estoque que ainda pode ser vendido: `glina_quantity` menos
+`reserved_quantity`. Apólice existente sem movimentação devolve todas as quantidades zeradas;
+código desconhecido retorna `404 policy_not_found`.
+
 ## Preço da gestão
 
 Antes de criar a operação, o Shareholder consulta:

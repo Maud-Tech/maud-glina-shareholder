@@ -61,6 +61,7 @@ configure_policy_reader(
 )
 api.add_router("/operations", operations_routes.router)
 api.add_router("/positions", operations_routes.positions_router)
+api.add_router("/products", operations_routes.product_balances_router)
 
 
 def _error(request: HttpRequest, exc: DomainError, status: int) -> HttpResponse:

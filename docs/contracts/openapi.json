@@ -509,6 +509,64 @@
           }
         ]
       }
+    },
+    "/api/v1/products/{product_code}/balance": {
+      "get": {
+        "operationId": "operations_get_product_balance",
+        "summary": "Consultar saldo disponível do produto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_code",
+            "schema": {
+              "title": "Product Code",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductBalanceResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductBalanceErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductBalanceErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Saldo corrente do produto controlado pelo passivo.\n\n`issued_quantity` é o total emitido; `glina_quantity`, o estoque ainda pertencente à Glina;\n`reserved_quantity`, a parte desse estoque presa em compras ainda abertas; e\n`available_quantity`, a quantidade que ainda pode ser vendida (`glina_quantity` menos\n`reserved_quantity`). Produto sem movimentação devolve todas as quantidades zeradas.",
+        "tags": [
+          "product balances"
+        ],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1231,6 +1289,57 @@
           "message"
         ],
         "title": "PositionQueryErrorResponse",
+        "type": "object"
+      },
+      "ProductBalanceResponse": {
+        "properties": {
+          "product_code": {
+            "title": "Product Code",
+            "type": "string"
+          },
+          "issued_quantity": {
+            "title": "Issued Quantity",
+            "type": "string"
+          },
+          "glina_quantity": {
+            "title": "Glina Quantity",
+            "type": "string"
+          },
+          "reserved_quantity": {
+            "title": "Reserved Quantity",
+            "type": "string"
+          },
+          "available_quantity": {
+            "title": "Available Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_code",
+          "issued_quantity",
+          "glina_quantity",
+          "reserved_quantity",
+          "available_quantity"
+        ],
+        "title": "ProductBalanceResponse",
+        "type": "object"
+      },
+      "ProductBalanceErrorResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ProductBalanceErrorResponse",
         "type": "object"
       }
     },

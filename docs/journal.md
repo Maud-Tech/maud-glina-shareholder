@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-10 · operations · saldo disponível do produto
+- **O que mudou:** `GET /api/v1/products/{product_code}/balance` devolve o saldo corrente da apólice: total emitido, estoque da Glina, reservado e disponível para venda. Apólice sem movimentação retorna zeros sem criar registro.
+- **Por quê:** permitir que o Gateway informe à Glina quanto estoque ainda pode ser vendido.
+- **Pendente / atenção:** contrato, OpenAPI, `config/api.py` e instruções do módulo mudaram; avisar o time. Não há migration porque a consulta usa o `PolicyBalance` existente.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-10 · policies · apólice sincronizada pelo código do produto
 - **O que mudou:** ao criar uma operação com um `product_code` ainda ausente localmente, o passivo consulta o produto na gestão e grava automaticamente a identidade técnica da apólice.
 - **Por quê:** o contrato público pede o código do produto; a Glina não deve conhecer nem cadastrar o UUID interno da apólice no passivo.
