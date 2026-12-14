@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -19,15 +19,27 @@ from maud.shared.models import OutboxEvent
 MAX_ATTEMPTS = 12
 _BASE_BACKOFF = timedelta(seconds=30)
 _MAX_BACKOFF = timedelta(hours=1)
+_BUSINESS_RETRY = timedelta(minutes=5)
+_immediate_dispatcher: Callable[[str], None] | None = None
+
+
+def configure_immediate_dispatcher(dispatcher: Callable[[str], None]) -> None:
+    global _immediate_dispatcher
+    _immediate_dispatcher = dispatcher
 
 
 def publish(
-    event_type: str, *, aggregate_type: str, aggregate_id: str, payload: dict[str, Any]
+    event_type: str,
+    *,
+    aggregate_type: str,
+    aggregate_id: str,
+    payload: dict[str, Any],
+    deliver_immediately: bool = False,
 ) -> OutboxEvent:
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("outbox.publish() precisa rodar dentro de transaction.atomic()")
     now = get_clock().now()
-    return OutboxEvent.objects.create(
+    event = OutboxEvent.objects.create(
         event_type=event_type,
         aggregate_type=aggregate_type,
         aggregate_id=aggregate_id,
@@ -35,6 +47,9 @@ def publish(
         occurred_at=now,
         next_attempt_at=now,
     )
+    if deliver_immediately and _immediate_dispatcher is not None:
+        transaction.on_commit(lambda: _immediate_dispatcher(str(event.id)))
+    return event
 
 
 def claim_batch(
@@ -75,3 +90,19 @@ def mark_failed(event: OutboxEvent, error: str) -> None:
     else:
         event.next_attempt_at = now + backoff_for(event.attempts)
     event.save(update_fields=["attempts", "last_error", "status", "next_attempt_at", "updated_at"])
+
+
+def mark_retryable_failure(event: OutboxEvent, error: str) -> None:
+    """Reagenda uma integração essencial sem mandar o evento para a fila morta."""
+    event.attempts += 1
+    event.last_error = error[:2000]
+    event.status = OutboxEvent.Status.PENDING
+    event.next_attempt_at = get_clock().now() + backoff_for(event.attempts)
+    event.save(update_fields=["attempts", "last_error", "status", "next_attempt_at", "updated_at"])
+
+
+def mark_deferred(event: OutboxEvent, reason: str) -> None:
+    """Mantém uma pendência de negócio na fila sem consumir tentativas de transporte."""
+    event.last_error = reason[:2000]
+    event.next_attempt_at = get_clock().now() + _BUSINESS_RETRY
+    event.save(update_fields=["last_error", "next_attempt_at", "updated_at"])

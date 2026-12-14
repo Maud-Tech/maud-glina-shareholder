@@ -9,6 +9,9 @@ from maud.integration.adapters.webhook.client import WebhookClient
 from maud.integration.features.dispatch_management_capital_movements.handler import (
     execute as dispatch_management,
 )
+from maud.integration.features.dispatch_management_capital_movements.handler import (
+    execute_one as dispatch_one_management,
+)
 from maud.integration.features.dispatch_outbox.handler import execute as dispatch
 
 log = logging.getLogger(__name__)
@@ -38,5 +41,29 @@ def dispatch_management_capital_movements() -> None:
         settings.MANAGEMENT_API_TIMEOUT_SECONDS,
     )
     result = dispatch_management(client)
-    if result.sent or result.failed:
-        log.info("management: %d enviados, %d falharam", result.sent, result.failed)
+    if result.sent or result.deferred or result.failed:
+        log.info(
+            "management: %d enviados, %d pendentes, %d falharam",
+            result.sent,
+            result.deferred,
+            result.failed,
+        )
+
+
+def dispatch_management_capital_movement_now(event_id: str) -> None:
+    """Primeira tentativa logo após o commit; o Worker continua sendo a retaguarda."""
+    if not settings.MANAGEMENT_API_URL or not settings.MANAGEMENT_API_KEY:
+        return
+    try:
+        client = ManagementCapitalMovementClient(
+            settings.MANAGEMENT_API_URL,
+            settings.MANAGEMENT_API_KEY,
+            settings.MANAGEMENT_API_TIMEOUT_SECONDS,
+        )
+        result = dispatch_one_management(client, event_id)
+        if result.deferred:
+            log.warning("management: movimento preservado como pendente")
+        elif result.failed:
+            log.warning("management: entrega imediata falhou e seguirá na fila")
+    except Exception:
+        log.exception("management: falha inesperada na entrega imediata; evento segue na fila")

@@ -50,3 +50,31 @@ def test_management_failure_keeps_event_for_retry() -> None:
     event.refresh_from_db()
     assert (first.failed, second.sent) == (1, 1)
     assert event.status == OutboxEvent.Status.SENT
+
+
+def test_management_business_pending_does_not_consume_transport_attempt() -> None:
+    with use_clock(FixedClock(START)):
+        event = publish_movement()
+        result = execute(
+            FakeCapitalMovementSender(pending_reason="Configure a conta padrão da apólice.")
+        )
+
+    event.refresh_from_db()
+    assert result.deferred == 1
+    assert event.status == OutboxEvent.Status.PENDING
+    assert event.attempts == 0
+    assert event.last_error == "Configure a conta padrão da apólice."
+    assert event.next_attempt_at == START + timedelta(minutes=5)
+
+
+def test_management_transport_failure_never_discards_capital_movement() -> None:
+    with use_clock(FixedClock(START)):
+        event = publish_movement()
+        event.attempts = outbox.MAX_ATTEMPTS - 1
+        event.save(update_fields=["attempts", "updated_at"])
+
+        execute(FakeCapitalMovementSender(failures_before_success=1))
+
+    event.refresh_from_db()
+    assert event.attempts == outbox.MAX_ATTEMPTS
+    assert event.status == OutboxEvent.Status.PENDING

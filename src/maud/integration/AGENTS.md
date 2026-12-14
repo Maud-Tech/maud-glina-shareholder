@@ -7,10 +7,10 @@ Não faz: regra de negócio. Busca, traduz e entrega a um módulo pelo `api.py` 
 
 ```
 ENTRADA  terceiro ──► integration/adapters/<parceiro>  ──traduz──► <módulo>.api.<importar>(...)
-SAÍDA    <módulo> ──► shared.outbox (mesma transação) ──Worker──► integration/adapters/webhook
+SAÍDA    <módulo> ──► shared.outbox (mesma transação) ──pós-commit/Worker──► adapter
 ```
 
-- Os módulos de negócio **nunca chamam terceiros**. Para dentro, o integration chama o `api.py` deles com dados já normalizados. Para fora, eles publicam no outbox.
+- Os módulos de negócio **nunca chamam terceiros**. Para dentro, o integration chama o `api.py` deles com dados já normalizados. Para fora, eles publicam no outbox. Movimentos de capital fazem a primeira tentativa após o commit; o Worker retenta o que continuar pendente.
 - Assim não há injeção de dependência nem interface por todo lado: a dependência aponta sempre de fora para dentro.
 - **Exceção:** um comando que precisa de dado externo *na hora* (ex.: uma cotação dentro de um cálculo). Aí o módulo declara um `Protocol` em `<módulo>/ports.py`, o adapter fica aqui e a ligação acontece em `config/`. Use só quando não houver alternativa; registre num ADR.
 

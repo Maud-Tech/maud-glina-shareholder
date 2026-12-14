@@ -139,6 +139,10 @@ class ManagementDeliveryError(Exception):
     """O Management não confirmou o recebimento."""
 
 
+class ManagementBusinessPendingError(Exception):
+    """O Management preservou o movimento, mas ainda não conseguiu boletá-lo."""
+
+
 class CapitalMovementSender(Protocol):
     def send(self, payload: dict[str, Any], *, idempotency_key: str) -> None: ...
 
@@ -163,9 +167,25 @@ class ManagementCapitalMovementClient:
         try:
             with urllib.request.urlopen(request, timeout=self._timeout) as response:
                 status = response.status
+                body = response.read()
         except urllib.error.HTTPError as error:
             raise ManagementDeliveryError(f"Management respondeu {error.code}") from error
         except (urllib.error.URLError, TimeoutError) as error:
             raise ManagementDeliveryError(f"Management indisponível: {error}") from error
         if not 200 <= status < 300:
             raise ManagementDeliveryError(f"Management respondeu {status}")
+        try:
+            result: Any = json.loads(body)
+            movement_status = result["status"]
+            pending_reason = result.get("pending_reason", "")
+            response_operation_id = result["operation_id"]
+            ticket_id = result.get("ticket_id")
+        except (KeyError, TypeError, json.JSONDecodeError) as error:
+            raise ManagementDeliveryError("Management respondeu fora do contrato") from error
+        if response_operation_id != payload.get("operation_id"):
+            raise ManagementDeliveryError("Management respondeu para outra operação")
+        if movement_status == "BOOKED" and isinstance(ticket_id, str) and ticket_id:
+            return
+        if movement_status == "PENDING" and isinstance(pending_reason, str) and pending_reason:
+            raise ManagementBusinessPendingError(pending_reason)
+        raise ManagementDeliveryError("Management respondeu fora do contrato")

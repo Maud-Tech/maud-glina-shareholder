@@ -7,6 +7,7 @@ from ninja import NinjaAPI
 from ninja.operation import Operation
 
 from maud.integration.api import build_policy_reader, build_price_reader
+from maud.integration.jobs import dispatch_management_capital_movement_now
 from maud.modules.customers import routes as customers_routes
 from maud.modules.example import routes as example_routes
 from maud.modules.operations import routes as operations_routes
@@ -14,6 +15,7 @@ from maud.modules.operations.ports import configure_price_reader
 from maud.modules.policies.api import configure_policy_reader
 from maud.shared.errors import ConflictError, DomainError, NotFoundError
 from maud.shared.http import ApiKey
+from maud.shared.outbox import configure_immediate_dispatcher
 
 
 class MaudApi(NinjaAPI):
@@ -59,6 +61,7 @@ configure_policy_reader(
         settings.MANAGEMENT_API_TIMEOUT_SECONDS,
     )
 )
+configure_immediate_dispatcher(dispatch_management_capital_movement_now)
 api.add_router("/operations", operations_routes.router)
 api.add_router("/positions", operations_routes.positions_router)
 api.add_router("/products", operations_routes.product_balances_router)

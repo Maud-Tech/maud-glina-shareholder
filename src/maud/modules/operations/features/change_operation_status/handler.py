@@ -176,6 +176,7 @@ def change_status(command: ChangeOperationStatusCommand) -> OperationStatusRespo
                 "paid_at": paid_at.isoformat(),
                 "payment_reference": payment_reference,
             },
+            deliver_immediately=True,
         )
     return OperationStatusResponse(operation_id=operation.id, status=final_status)
 

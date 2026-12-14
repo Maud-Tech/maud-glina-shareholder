@@ -9,6 +9,15 @@ from maud.integration.adapters.management.client import ManagementCapitalMovemen
 class Response:
     status = 201
 
+    def read(self) -> bytes:
+        return json.dumps(
+            {
+                "operation_id": "ad844ab0-524e-4536-b753-e95c7a12f16e",
+                "status": "BOOKED",
+                "ticket_id": "ticket-1",
+            }
+        ).encode()
+
     def __enter__(self) -> "Response":
         return self
 

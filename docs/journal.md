@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-14 · integration · entrega imediata com confirmação de boleta
+- **O que mudou:** após o commit da liquidação, o Shareholder tenta entregar o movimento imediatamente. Só marca `SENT` quando o Management responde `BOOKED`; `PENDING` conserva a causa e continua na fila sem consumir tentativas de transporte.
+- **Por quê:** o worker deve ser retaguarda, e uma requisição apenas recebida pelo Management não pode ser confundida com boleta criada.
+- **Pendente / atenção:** falhas de negócio são reavaliadas a cada cinco minutos; falhas de transporte usam backoff de até uma hora e não vão para fila morta. Shared, integration e operations mudaram, avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-14 · operations, integration · liquidações entregues ao Management
 - **O que mudou:** aportes e resgates liquidados publicam um evento persistente e um worker o entrega de forma idempotente ao Management; falhas são reagendadas sem bloquear o webhook externo.
 - **Por quê:** as boletas de capital devem nascer somente na liquidação e nenhum movimento pode ser perdido por indisponibilidade da gestão.
