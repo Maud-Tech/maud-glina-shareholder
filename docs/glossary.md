@@ -16,6 +16,8 @@ Termo com "_a definir_" na coluna "Código" ainda não tem nome em inglês: esco
 | Referência externa | `external_reference` | O id que a Glina usa para o cliente. Sempre existe no cliente e não se repete; vazia na linha da Glina. |
 | Apólice | `Policy` | Identidade sincronizada do app de gestão, localizada pelo código compartilhado do produto. |
 | Identificador da apólice na gestão | `management_policy_id` | UUID da apólice no app de gestão, lido pela API de leitura dela. |
+| Aceita operações | `accepts_operations` | Se o produto pode receber operação nova agora, segundo a gestão. Conferido na gestão a cada operação criada, nunca em cópia local nem em cache. |
+| Motivo do bloqueio | `operation_blockers` | Códigos da gestão que explicam por que o produto não aceita operações (ex.: `product_not_active`, `policy_expired`). |
 | Código do produto | `product_code` | Código numérico compartilhado entre gestão e passivo: `YYYYMM` + sequência mensal de seis dígitos. |
 | Preço da operação | `OperationPricing` | Versão imutável do preço, data de referência, quantidade calculada e resíduo. |
 | Boleta | `Operation` | Uma por operação: aporte, resgate, compra ou venda. O `id` é o `operation_id` que volta para a Glina. |

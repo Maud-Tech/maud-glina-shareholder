@@ -547,7 +547,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -558,6 +558,54 @@
           }
         },
         "description": "Saldo corrente do produto controlado pelo passivo.\n\n`issued_quantity` é o total emitido; `glina_quantity`, o estoque ainda pertencente à Glina;\n`reserved_quantity`, a parte desse estoque presa em compras ainda abertas; e\n`available_quantity`, a quantidade que ainda pode ser vendida (`glina_quantity` menos\n`reserved_quantity`). Produto sem movimentação devolve todas as quantidades zeradas.",
+        "tags": [
+          "product balances"
+        ],
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/products/{product_code}/open-items": {
+      "get": {
+        "operationId": "operations_get_product_open_items",
+        "summary": "Consultar o que está em aberto no produto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_code",
+            "schema": {
+              "title": "Product Code",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOpenItemsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOpenItemsErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "O que está em aberto no produto e impede suspender, encerrar ou vencer a apólice.\n\nTraz sempre as três partes, para quem recusar poder citar tudo de uma vez:\n- `pending_operations`: operações aguardando liquidação (`RESERVED`), de qualquer tipo;\n- `customer_positions`: clientes com quantidade ou reserva maior que zero, e as somas;\n- `glina_inventory`: estoque da própria Glina.\n\n`has_open_items=true` quando qualquer uma das três não está zerada. Produto que o passivo nunca\nviu devolve tudo zerado. Quantidades com 8 casas.",
         "tags": [
           "product balances"
         ],
@@ -1340,6 +1388,112 @@
           "message"
         ],
         "title": "ProductBalanceErrorResponse",
+        "type": "object"
+      },
+      "CustomerPositions": {
+        "properties": {
+          "customers": {
+            "title": "Customers",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "reserved_quantity": {
+            "title": "Reserved Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customers",
+          "quantity",
+          "reserved_quantity"
+        ],
+        "title": "CustomerPositions",
+        "type": "object"
+      },
+      "GlinaInventory": {
+        "properties": {
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "title": "GlinaInventory",
+        "type": "object"
+      },
+      "PendingOperations": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "operation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Operation Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "operation_ids"
+        ],
+        "title": "PendingOperations",
+        "type": "object"
+      },
+      "ProductOpenItemsResponse": {
+        "properties": {
+          "product_code": {
+            "title": "Product Code",
+            "type": "string"
+          },
+          "has_open_items": {
+            "title": "Has Open Items",
+            "type": "boolean"
+          },
+          "pending_operations": {
+            "$ref": "#/components/schemas/PendingOperations"
+          },
+          "customer_positions": {
+            "$ref": "#/components/schemas/CustomerPositions"
+          },
+          "glina_inventory": {
+            "$ref": "#/components/schemas/GlinaInventory"
+          }
+        },
+        "required": [
+          "product_code",
+          "has_open_items",
+          "pending_operations",
+          "customer_positions",
+          "glina_inventory"
+        ],
+        "title": "ProductOpenItemsResponse",
+        "type": "object"
+      },
+      "ProductOpenItemsErrorResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ProductOpenItemsErrorResponse",
         "type": "object"
       }
     },

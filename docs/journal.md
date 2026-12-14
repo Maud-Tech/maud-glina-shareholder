@@ -21,6 +21,25 @@ Modelo:
 - **Pendente / atenção:** depende da nova rota do Management e de sua migration de `transactions`; publicar o Management antes do Shareholder. Contrato, jobs, outbox e operação mudaram; avisar o time.
 - **Autor:** Felipe (+ IA)
 
+## 2026-12-11 · operations · o que está em aberto no produto
+- **O que mudou:** `GET /api/v1/products/{product_code}/open-items` devolve, sempre juntas, as operações aguardando liquidação, as posições de clientes maiores que zero e o estoque da Glina. Usa só a cópia local da apólice.
+- **Por quê:** a gestão não pode suspender, encerrar nem vencer uma apólice com algo em aberto; a Glina também precisa saber antes de pedir isso ([ADR 0012](adr/0012-management-reads-open-items.md)).
+- **Pendente / atenção:**
+  - Contrato, `AGENTS.md` raiz, ADR 0008 (nota) e `policies/api.py` (`find_policy_by_product_code`) mudaram; avisar o time.
+  - A gestão chama a rota e o porteiro a repassa (subiram juntos, nos repositórios deles). Publicar o passivo antes do porteiro e da gestão.
+  - Vencimento pela data continua sem essa checagem (registrado no ADR 0012).
+- **Autor:** Walter (+ IA)
+
+## 2026-12-11 · policies, operations · operação só em produto que aceita operações
+- **O que mudou:** criar operação passou a perguntar à gestão, na hora e sem cache, se o produto aceita operações. Produto inativo, encerrado, com apólice vencida, sem regulamento ou sem conta ativa recusa com `422 policy_not_accepting_operations` (com os motivos da gestão); gestão sem resposta recusa com `422 policy_status_unavailable`; apólice divergente da cópia local recusa com `422 policy_out_of_sync`. O nome da cópia local é atualizado a cada operação criada. Liquidar e cancelar não consultam a gestão.
+- **Por quê:** antes, o passivo criava operação em produto bloqueado na gestão: só conferia saldo, moeda e preço, e a cópia local da apólice nunca era atualizada.
+- **Pendente / atenção:**
+  - Códigos de erro novos no contrato com a Glina; o porteiro já repassa 422 sem alteração. Avisar o time e a Glina.
+  - Testes existentes de operação passaram a usar uma gestão de mentira (fixture `management_accepts_operations` em `modules/operations/conftest.py` e `management_policy` em `tests/conftest.py`); nenhuma asserção mudou.
+  - Próximo passo combinado: a gestão consulta o passivo antes de inativar ou encerrar o produto, ou de expirar a apólice, e recusa se houver operação aguardando liquidação, posição de cliente ou estoque da Glina.
+  - **Pendência registrada (tratar no futuro):** apólice que vence sozinha pela data de fim não passa por essa checagem e pode vencer com posição ou operação em aberto.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-10 · operations · saldo disponível do produto
 - **O que mudou:** `GET /api/v1/products/{product_code}/balance` devolve o saldo corrente da apólice: total emitido, estoque da Glina, reservado e disponível para venda. Apólice sem movimentação retorna zeros sem criar registro.
 - **Por quê:** permitir que o Gateway informe à Glina quanto estoque ainda pode ser vendido.

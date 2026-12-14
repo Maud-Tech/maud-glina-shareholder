@@ -15,6 +15,11 @@ class PolicySource:
     product_code: str
     name: str
     currency: str
+    # Se o produto aceita operações agora, segundo a gestão. `None`: a gestão não informou, e
+    # quem decide operar trata como "não aceita" (nunca libera por falta de informação).
+    accepts_operations: bool | None = None
+    # Códigos da gestão que explicam o bloqueio (ex.: `product_not_active`, `policy_expired`).
+    operation_blockers: tuple[str, ...] = ()
 
 
 class PolicyReader(Protocol):

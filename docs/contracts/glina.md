@@ -123,6 +123,52 @@ Resposta `200`:
 `reserved_quantity`. Apólice existente sem movimentação devolve todas as quantidades zeradas;
 código desconhecido retorna `404 policy_not_found`.
 
+## Consultar o que está em aberto no produto
+
+`GET /api/v1/products/202612000001/open-items`
+
+Resposta `200`:
+
+```json
+{
+  "product_code": "202612000001",
+  "has_open_items": true,
+  "pending_operations": {
+    "count": 1,
+    "operation_ids": ["c7a1e5f0-2b4d-4e6a-9c38-1d2e3f4a5b6c"]
+  },
+  "customer_positions": {
+    "customers": 3,
+    "quantity": "150.00000000",
+    "reserved_quantity": "10.00000000"
+  },
+  "glina_inventory": {"quantity": "700.00000000"}
+}
+```
+
+- Diz o que impede suspender, encerrar ou vencer a apólice: operações aguardando liquidação
+  (`RESERVED`, de qualquer tipo), clientes com quantidade ou reserva maior que zero e estoque da
+  Glina. As três partes vêm sempre; `has_open_items=true` se qualquer uma não estiver zerada.
+- Usada pela gestão antes de inativar, encerrar ou expirar (ADR 0012) e pela Glina, pelo Gateway.
+- Produto que o passivo nunca viu: tudo zerado. Código fora do formato: `422 product_code_invalid`.
+
+## Produto que aceita operações
+
+Antes de criar qualquer operação, o Shareholder pergunta à gestão, **na hora e sem cache**, se o
+produto aceita operações:
+
+`GET {MANAGEMENT_API_URL}/api/v1/products?code=<product_code>` → `accepts_operations` e
+`operation_blockers`.
+
+- `accepts_operations=true`: segue. O nome da apólice na cópia local é atualizado.
+- Qualquer outra resposta (inclusive o campo ausente): `422 policy_not_accepting_operations`,
+  com os motivos da gestão na `message` (ex.: `product_not_active`, `policy_expired`,
+  `policy_not_in_force`, `mandate_not_in_force`, `active_account_missing`).
+- Gestão fora do ar ou com resposta inválida: `422 policy_status_unavailable`. Nada é gravado.
+- A gestão devolveu outra apólice ou outra moeda para o mesmo código:
+  `422 policy_out_of_sync` (a cópia local não é trocada sozinha; avisar a Maud).
+- Liquidar e cancelar uma operação que já existe **não** consultam a gestão.
+
 ## Preço da gestão
 
 Antes de criar a operação, o Shareholder consulta:

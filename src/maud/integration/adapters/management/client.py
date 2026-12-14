@@ -55,6 +55,13 @@ def map_policy_response(body: bytes, product_code: str) -> PolicySource | None:
         policy_id = UUID(item["policy_id"])
         name = item["name"]
         currency = item["base_currency"]
+        # Opcionais para quem só sincroniza a identidade; quem decide operar exige os dois.
+        accepts_operations = item.get("accepts_operations")
+        blockers = item.get("operation_blockers", [])
+        if accepts_operations is not None and not isinstance(accepts_operations, bool):
+            raise ValueError
+        if not isinstance(blockers, list) or not all(isinstance(b, str) for b in blockers):
+            raise ValueError
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
         raise PolicyReadError("Resposta de produto inválida") from error
     if (
@@ -66,7 +73,14 @@ def map_policy_response(body: bytes, product_code: str) -> PolicySource | None:
         or not currency.isupper()
     ):
         raise PolicyReadError("Resposta de produto divergente")
-    return PolicySource(policy_id, response_code, name, currency)
+    return PolicySource(
+        policy_id,
+        response_code,
+        name,
+        currency,
+        accepts_operations=accepts_operations,
+        operation_blockers=tuple(blockers),
+    )
 
 
 class ManagementPriceReader:

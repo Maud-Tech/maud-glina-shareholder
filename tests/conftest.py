@@ -3,6 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from django.apps import apps
 
 from maud.modules.operations.ports import (
     PolicyPriceStatus,
@@ -11,6 +12,8 @@ from maud.modules.operations.ports import (
     configure_price_reader,
     get_price_reader,
 )
+from maud.modules.policies.api import PolicyReader, configure_policy_reader
+from maud.modules.policies.ports import PolicySource, get_policy_reader
 
 
 class AcceptancePriceReader:
@@ -33,3 +36,41 @@ def management_price() -> Iterator[None]:
     yield
     if previous is not None:
         configure_price_reader(previous)
+
+
+class AcceptancePolicyReader:
+    """A gestão aceita operações nas apólices gravadas pelo cenário, salvo as de `blocked`."""
+
+    def __init__(self) -> None:
+        self.blocked: dict[str, tuple[str, ...]] = {}
+
+    def get_by_product_code(self, product_code: str) -> PolicySource | None:
+        policy = apps.get_model("policies", "Policy").objects.filter(product_code=product_code)
+        found = policy.first()
+        if found is None:
+            return None
+        blockers = self.blocked.get(product_code, ())
+        return PolicySource(
+            found.management_policy_id,
+            found.product_code,
+            found.name,
+            found.currency,
+            accepts_operations=not blockers,
+            operation_blockers=blockers,
+        )
+
+
+@pytest.fixture(autouse=True)
+def management_policy() -> Iterator[AcceptancePolicyReader]:
+    """Criar operação confere na gestão se o produto aceita; aqui, sem rede."""
+    __import__("maud.config.api")
+    previous: PolicyReader | None
+    try:
+        previous = get_policy_reader()
+    except RuntimeError:
+        previous = None
+    reader = AcceptancePolicyReader()
+    configure_policy_reader(reader)
+    yield reader
+    if previous is not None:
+        configure_policy_reader(previous)

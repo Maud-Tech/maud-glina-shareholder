@@ -21,7 +21,7 @@ Sistema da Glina ──https + chave──► porteiro (AWS) ──VPN, aberta d
                                                                                    │
                                                               este app ──lê (sentido único)──► API de leitura do app de gestão
 ```
-A resposta à Glina volta pelo mesmo caminho. A gestão não sabe que este app existe.
+A resposta à Glina volta pelo mesmo caminho. A gestão só consulta este app, para ler, antes de suspender, encerrar ou vencer uma apólice (ADR 0012).
 
 ## 4. As peças
 | Peça | O que faz |

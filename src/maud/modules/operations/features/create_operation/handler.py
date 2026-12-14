@@ -2,6 +2,10 @@
 
 Idempotente por `Idempotency-Key`. Compra reserva estoque da Glina; venda e resgate do cliente
 reservam posição; resgate da Glina reserva estoque. Aporte não altera saldo antes da liquidação.
+
+Antes de tudo confere na gestão, na hora, se o produto aceita operações (sem cache): produto
+inativo, encerrado ou com apólice vencida recusa com 422 policy_not_accepting_operations; gestão
+sem resposta recusa com 422 policy_status_unavailable. Liquidar e cancelar não passam por isso.
 """
 
 from dataclasses import dataclass
@@ -29,7 +33,7 @@ from maud.modules.operations.domain.operation import (
 from maud.modules.operations.features.create_operation.schemas import OperationResponse
 from maud.modules.operations.models import MovementPhase, Operation, OperationPricing
 from maud.modules.operations.ports import PriceReader, PriceReadError, get_price_reader
-from maud.modules.policies.api import get_policy_by_product_code
+from maud.modules.policies.api import PolicyReader, get_policy_accepting_operations
 from maud.shared import outbox
 from maud.shared.clock import get_clock
 from maud.shared.errors import DomainError
@@ -48,7 +52,9 @@ class CreateOperationCommand:
 
 
 def execute(
-    command: CreateOperationCommand, price_reader: PriceReader | None = None
+    command: CreateOperationCommand,
+    price_reader: PriceReader | None = None,
+    policy_reader: PolicyReader | None = None,
 ) -> OperationResponse:
     return run_idempotent(
         scope="operations.create_operation",
@@ -62,13 +68,17 @@ def execute(
             "currency": command.currency,
         },
         response_model=OperationResponse,
-        operation=lambda: create_operation(command, price_reader or get_price_reader()),
+        operation=lambda: create_operation(
+            command, price_reader or get_price_reader(), policy_reader
+        ),
     )
 
 
 @transaction.atomic
 def create_operation(
-    command: CreateOperationCommand, price_reader: PriceReader
+    command: CreateOperationCommand,
+    price_reader: PriceReader,
+    policy_reader: PolicyReader | None = None,
 ) -> OperationResponse:
     # 1. Valida participante, moeda e cadastros.
     validate_party(
@@ -78,7 +88,8 @@ def create_operation(
     )
     currency = normalize_currency(command.currency)
     customer = get_customer(command.customer_type.value, command.customer_external_reference)
-    policy = get_policy_by_product_code(command.product_code)
+    # Status do produto vem da gestão, na hora e sem cache: nunca operar em produto bloqueado.
+    policy = get_policy_accepting_operations(command.product_code, policy_reader)
     if currency != policy.currency:
         raise DomainError("Moeda diferente da apólice.", code="operation_currency_mismatch")
 

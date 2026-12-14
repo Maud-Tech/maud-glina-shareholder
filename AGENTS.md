@@ -8,7 +8,7 @@ Contexto de negócio: `docs/context.md` · Arquitetura: `docs/architecture.md` �
 Três repositórios: `maud-glina-api` (porteiro, AWS), `maud-glina-shareholder` (este) e `maud-glina-management` (app de gestão). Este roda na Maud, dentro de casa.
 
 - **Banco próprio.** Nenhuma tabela em comum com o app de gestão. Nunca leia nem escreva no banco dele.
-- **Só o passivo chama a gestão, e só para ler** (API de leitura dela), por um adapter em `integration/adapters/`. A gestão não sabe que este app existe.
+- **Só o passivo chama a gestão, e só para ler** (API de leitura dela), por um adapter em `integration/adapters/`. A gestão só chama este app numa rota de leitura, `open-items`, antes de suspender, encerrar ou vencer a apólice ([ADR 0012](docs/adr/0012-management-reads-open-items.md)).
 - **Quem chama este app é o porteiro**, pela VPN. Nenhum banco tem rota de fora.
 - **Um dono por pedaço.** Só reserva ou vende enquanto vendidos + reservados ≤ total conferido pela gestão, e grava a versão usada.
 - **Nada se corrige sozinho.** Se o total conferido cai, a apólice congela e vira item de conferência.

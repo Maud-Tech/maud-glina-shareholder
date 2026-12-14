@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from maud.modules.operations.models import PolicyBalance, PositionBalance
 from maud.modules.operations.ports import PolicyPriceStatus, PriceQuote
+from maud.modules.policies.api import PolicyReader, configure_policy_reader
+from maud.modules.policies.ports import PolicySource, get_policy_reader
 from maud.shared.clock import FixedClock, use_clock
 
 NOW = datetime(2026, 12, 4, 12, tzinfo=UTC)
@@ -28,6 +30,37 @@ class StaticPriceReader:
 
     def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote:
         return PriceQuote(self.price, currency, on, self.status, self.is_default)
+
+
+class LocalPoliciesAcceptOperations:
+    """Gestão de mentira: as apólices gravadas pelo próprio teste aceitam operações."""
+
+    def get_by_product_code(self, product_code: str) -> PolicySource | None:
+        Policy = apps.get_model("policies", "Policy")
+        policy = Policy.objects.filter(product_code=product_code).first()
+        if policy is None:
+            return None
+        return PolicySource(
+            policy.management_policy_id,
+            policy.product_code,
+            policy.name,
+            policy.currency,
+            accepts_operations=True,
+        )
+
+
+@pytest.fixture(autouse=True)
+def management_accepts_operations() -> Iterator[None]:
+    """Criar operação consulta a gestão; nos testes do módulo, sem rede."""
+    previous: PolicyReader | None
+    try:
+        previous = get_policy_reader()
+    except RuntimeError:
+        previous = None
+    configure_policy_reader(LocalPoliciesAcceptOperations())
+    yield
+    if previous is not None:
+        configure_policy_reader(previous)
 
 
 @pytest.fixture
