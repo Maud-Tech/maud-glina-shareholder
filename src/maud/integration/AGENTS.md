@@ -25,8 +25,9 @@ integration/
 │       ├── fake.py              #    versão de teste (sem rede)
 │       └── tests/               #    cliente real contra servidor HTTP local
 ├── features/
-│   └── dispatch_outbox/         # ✅ existe: job claim_batch → adapter webhook → mark_sent/failed
-└── jobs.py                      # ✅ expõe dispatch_outbox para maud/jobs/schedule.py
+│   ├── dispatch_outbox/         # ✅ existe: webhook genérico, sem eventos internos do Management
+│   └── dispatch_management_capital_movements/ # ✅ aporte/resgate liquidado → Management
+└── jobs.py                      # ✅ expõe os despachantes para maud/jobs/schedule.py
 ```
 
 **Referência:** `adapters/webhook/` + `features/dispatch_outbox/` mostram o padrão completo. Um adapter novo (`adapters/<parceiro>/`) copia essa forma: `client.py`, `mapping.py`, `fake.py`, `tests/`.

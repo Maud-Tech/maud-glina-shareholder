@@ -1,4 +1,4 @@
-"""Cliente HTTP da consulta síncrona de preço no Management."""
+"""Clientes HTTP de leitura e entrega no Management."""
 
 import json
 import urllib.error
@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
 from maud.modules.operations.ports import PolicyPriceStatus, PriceQuote, PriceReadError
@@ -119,3 +119,39 @@ def map_price_response(body: bytes, *, product_code: str, currency: str, on: dat
     ):
         raise PriceReadError("Resposta de preço divergente")
     return PriceQuote(unit_price, response_currency, reference_date, status, is_default)
+
+
+class ManagementDeliveryError(Exception):
+    """O Management não confirmou o recebimento."""
+
+
+class CapitalMovementSender(Protocol):
+    def send(self, payload: dict[str, Any], *, idempotency_key: str) -> None: ...
+
+
+class ManagementCapitalMovementClient:
+    def __init__(self, base_url: str, api_key: str, timeout_seconds: int = 5) -> None:
+        self._url = f"{base_url.rstrip('/')}/api/v1/capital-movements/settled"
+        self._api_key = api_key
+        self._timeout = timeout_seconds
+
+    def send(self, payload: dict[str, Any], *, idempotency_key: str) -> None:
+        request = urllib.request.Request(
+            self._url,
+            data=json.dumps(payload).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "X-Api-Key": self._api_key,
+                "Idempotency-Key": idempotency_key,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+                status = response.status
+        except urllib.error.HTTPError as error:
+            raise ManagementDeliveryError(f"Management respondeu {error.code}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise ManagementDeliveryError(f"Management indisponível: {error}") from error
+        if not 200 <= status < 300:
+            raise ManagementDeliveryError(f"Management respondeu {status}")

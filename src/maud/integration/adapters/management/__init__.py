@@ -1,1 +1,1 @@
-"""Leitura de dados do app de gestão."""
+"""Leitura e entrega de dados no Management."""

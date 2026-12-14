@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -36,14 +37,22 @@ def publish(
     )
 
 
-def claim_batch(limit: int = 50) -> list[OutboxEvent]:
+def claim_batch(
+    limit: int = 50,
+    *,
+    event_type_prefix: str | None = None,
+    exclude_event_prefixes: Sequence[str] = (),
+) -> list[OutboxEvent]:
     """Trava eventos vencidos (SKIP LOCKED). Chame dentro de transaction.atomic()."""
     now = get_clock().now()
-    return list(
-        OutboxEvent.objects.select_for_update(skip_locked=True)
-        .filter(status=OutboxEvent.Status.PENDING, next_attempt_at__lte=now)
-        .order_by("occurred_at")[:limit]
+    events = OutboxEvent.objects.select_for_update(skip_locked=True).filter(
+        status=OutboxEvent.Status.PENDING, next_attempt_at__lte=now
     )
+    if event_type_prefix is not None:
+        events = events.filter(event_type__startswith=event_type_prefix)
+    for prefix in exclude_event_prefixes:
+        events = events.exclude(event_type__startswith=prefix)
+    return list(events.order_by("occurred_at")[:limit])
 
 
 def backoff_for(attempts: int) -> timedelta:

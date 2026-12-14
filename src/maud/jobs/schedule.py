@@ -13,4 +13,9 @@ JOBS: list[Job] = [
         operation_jobs.expire_buy_reservations,
     ),
     Job("integration.dispatch_outbox", timedelta(seconds=10), integration_jobs.dispatch_outbox),
+    Job(
+        "integration.dispatch_management_capital_movements",
+        timedelta(seconds=10),
+        integration_jobs.dispatch_management_capital_movements,
+    ),
 ]

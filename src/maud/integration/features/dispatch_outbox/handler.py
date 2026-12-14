@@ -10,6 +10,7 @@ Uma falha não segura os outros eventos do lote.
 Depois de muitas falhas o evento fica "dead" e precisa de ação humana (ver shared/outbox.py).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -25,13 +26,20 @@ class DispatchResult:
     failed: int
 
 
-def execute(sender: WebhookSender, *, batch_size: int = 50) -> DispatchResult:
+def execute(
+    sender: WebhookSender,
+    *,
+    batch_size: int = 50,
+    exclude_event_prefixes: Sequence[str] = (),
+) -> DispatchResult:
     sent = 0
     failed = 0
 
     with transaction.atomic():
         # 1. Trava o lote (outra instância pularia estes eventos)
-        for event in outbox.claim_batch(limit=batch_size):
+        for event in outbox.claim_batch(
+            limit=batch_size, exclude_event_prefixes=exclude_event_prefixes
+        ):
             # 2. Traduz
             envelope = to_webhook_envelope(event)
 

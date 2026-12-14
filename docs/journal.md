@@ -15,6 +15,12 @@ Modelo:
 
 ---
 
+## 2026-12-14 · operations, integration · liquidações entregues ao Management
+- **O que mudou:** aportes e resgates liquidados publicam um evento persistente e um worker o entrega de forma idempotente ao Management; falhas são reagendadas sem bloquear o webhook externo.
+- **Por quê:** as boletas de capital devem nascer somente na liquidação e nenhum movimento pode ser perdido por indisponibilidade da gestão.
+- **Pendente / atenção:** depende da nova rota do Management e de sua migration de `transactions`; publicar o Management antes do Shareholder. Contrato, jobs, outbox e operação mudaram; avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-10 · operations · saldo disponível do produto
 - **O que mudou:** `GET /api/v1/products/{product_code}/balance` devolve o saldo corrente da apólice: total emitido, estoque da Glina, reservado e disponível para venda. Apólice sem movimentação retorna zeros sem criar registro.
 - **Por quê:** permitir que o Gateway informe à Glina quanto estoque ainda pode ser vendido.

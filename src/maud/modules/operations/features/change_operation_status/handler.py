@@ -73,7 +73,7 @@ def change_status(command: ChangeOperationStatusCommand) -> OperationStatusRespo
         raise DomainError("Ação de status inválida.", code="operation_action_invalid") from None
     operation = (
         Operation.objects.select_for_update()
-        .select_related("customer")
+        .select_related("customer", "policy")
         .filter(pk=command.operation_id)
         .first()
     )
@@ -159,6 +159,24 @@ def change_status(command: ChangeOperationStatusCommand) -> OperationStatusRespo
         aggregate_id=str(operation.id),
         payload={"operation_id": str(operation.id), "status": final_status},
     )
+    if final_status == OperationStatus.SETTLED.value and operation_type in {
+        OperationType.CONTRIBUTION,
+        OperationType.REDEMPTION,
+    }:
+        outbox.publish(
+            "management.capital_movement_settled",
+            aggregate_type="operation",
+            aggregate_id=str(operation.id),
+            payload={
+                "operation_id": str(operation.id),
+                "product_code": operation.policy.product_code,
+                "operation_type": operation_type.name,
+                "paid_amount": str(paid_amount),
+                "currency": currency,
+                "paid_at": paid_at.isoformat(),
+                "payment_reference": payment_reference,
+            },
+        )
     return OperationStatusResponse(operation_id=operation.id, status=final_status)
 
 
