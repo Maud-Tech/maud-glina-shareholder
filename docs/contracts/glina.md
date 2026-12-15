@@ -174,7 +174,7 @@ produto aceita operações:
 
 Antes de criar a operação, o Shareholder consulta:
 
-`GET {MANAGEMENT_API_URL}/api/v1/policies/{product_code}/price?on=<data>&currency=<moeda>`
+`GET {MANAGEMENT_API_URL}/api/v1/products/{product_code}/price?on=<data>&currency=<moeda>`
 
 com `X-Api-Key`. `PRELIMINARY` e `FINAL` são aceitos e gravados em `OperationPricing` junto de
 `is_default`. O fallback `10` pertence temporariamente ao Management e sempre chega marcado como

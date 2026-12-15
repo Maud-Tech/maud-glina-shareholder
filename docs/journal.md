@@ -15,6 +15,14 @@ Modelo:
 
 ---
 
+## 2026-12-15 · integration · preço lido pelo recurso de produto
+- **O que mudou:** o adapter do Management consulta a cota em
+  `/products/{product_code}/price`, rota canônica que reúne produto e apólice.
+- **Por quê:** remover a dependência do catálogo duplicado de `/policies`.
+- **Pendente / atenção:** publicar o Management antes do Shareholder. Contrato do adapter mudou;
+  avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-15 · shared · cache em Redis invalidado por geração
 - **O que mudou:** Redis no compose (sem porta, com senha e ACL, sem disco) e `maud.shared.cache`: toda gravação no banco troca a geração depois do commit, então o cache nunca devolve dado de antes de uma gravação feita pelo app. Nada usa cache ainda; fica pronto para quando houver leitura que possa usar.
 - **Por quê:** pedido de cache por app; regra do humano: usar quando possível, sem nunca arriscar dado errado em operação ([ADR 0013](adr/0013-redis-cache-with-generation.md)).

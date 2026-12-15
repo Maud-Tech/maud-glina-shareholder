@@ -76,7 +76,7 @@ def test_management_request_uses_product_code_currency_date_and_key(
 
     assert captured == {
         "url": (
-            "http://management:8000/api/v1/policies/202612000001/price?on=2026-12-04&currency=USD"
+            "http://management:8000/api/v1/products/202612000001/price?on=2026-12-04&currency=USD"
         ),
         "key": "secret",
         "timeout": 7,

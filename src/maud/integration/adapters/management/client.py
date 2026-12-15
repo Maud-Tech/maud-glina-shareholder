@@ -93,7 +93,7 @@ class ManagementPriceReader:
         query = urllib.parse.urlencode({"on": on.isoformat(), "currency": currency})
         code = urllib.parse.quote(product_code, safe="")
         request = urllib.request.Request(
-            f"{self._base_url}/api/v1/policies/{code}/price?{query}",
+            f"{self._base_url}/api/v1/products/{code}/price?{query}",
             headers={"Accept": "application/json", "X-Api-Key": self._api_key},
             method="GET",
         )
