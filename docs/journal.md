@@ -15,6 +15,14 @@ Modelo:
 
 ---
 
+## 2026-12-15 · operations · identidade pública da apólice unificada
+- **O que mudou:** `/operations.policy_id` passou a devolver o UUID da apólice no Management,
+  igual a `/products.policy_id`; o UUID local do Shareholder deixou de vazar no contrato.
+- **Por quê:** eliminar dois identificadores diferentes com o mesmo nome e manter `product_code`
+  como chave canônica entre os sistemas.
+- **Pendente / atenção:** contrato público e teste de aceitação mudaram; avisar o time.
+- **Autor:** Felipe (+ IA)
+
 ## 2026-12-15 · integration · preço lido pelo recurso de produto
 - **O que mudou:** o adapter do Management consulta a cota em
   `/products/{product_code}/price`, rota canônica que reúne produto e apólice.

@@ -159,7 +159,7 @@ def test_operation_list_returns_complete_operation_details(
         "customer_id": str(client_customer.id),
         "customer_type": "CLIENT",
         "customer_external_reference": "glina-cus-000123",
-        "policy_id": str(policy.id),
+        "policy_id": str(policy.management_policy_id),
         "product_code": "202612000001",
         "policy_name": "Apólice A",
         "status": "SETTLED",
@@ -176,6 +176,15 @@ def test_operation_list_returns_complete_operation_details(
         "created_at": item.created_at.isoformat().replace("+00:00", "Z"),
         "updated_at": item.updated_at.isoformat().replace("+00:00", "Z"),
     }
+
+
+def test_operations_return_management_policy_id(client_customer: Customer, policy: Policy) -> None:
+    create_operation(client_customer, policy, trade_date=date(2026, 12, 4))
+
+    item = execute(ListOperationsQuery(date(2026, 12, 4), date(2026, 12, 4)))[0]
+
+    assert item.policy_id == policy.management_policy_id
+    assert item.policy_id != policy.id
 
 
 def test_operation_list_returns_all_pricing_versions(

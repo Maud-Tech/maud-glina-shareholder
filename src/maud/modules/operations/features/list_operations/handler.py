@@ -77,7 +77,7 @@ def _to_item(operation: Operation) -> OperationListItem:
         customer_id=operation.customer_id,
         customer_type=operation.customer.customer_type,
         customer_external_reference=operation.customer.external_reference,
-        policy_id=operation.policy_id,
+        policy_id=operation.policy.management_policy_id,
         product_code=operation.policy.product_code,
         policy_name=operation.policy.name,
         status=operation.status,

@@ -62,7 +62,9 @@ Financeiro e moeda da liquidação devem ser iguais aos originais. Estados finai
 O período é obrigatório, inclusivo sobre `trade_date` e limitado a 366 dias. Filtros opcionais:
 `customer_external_reference`, `product_code` e `status` (`RESERVED`, `SETTLED`, `CANCELED` ou
 `EXPIRED`). Cada item devolve todos os dados da operação e `pricing_versions` em ordem crescente;
-a versão de maior número é a vigente.
+a versão de maior número é a vigente. `policy_id` é o UUID da apólice no Management, igual ao
+campo de mesmo nome em `/products`; o UUID interno do Shareholder nunca é exposto. Para de-para
+entre sistemas, a chave canônica e estável é `product_code`.
 
 ## Consultar posição do cliente
 

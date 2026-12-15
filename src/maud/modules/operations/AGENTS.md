@@ -24,7 +24,7 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 ## Slices
 - `create_operation`: `POST /api/v1/operations`; confirma na gestão que o produto aceita operações (na hora, sem cache), precifica e cria a reserva idempotente.
 - `change_operation_status`: `POST /api/v1/operations/{id}/status`; liquida ou cancela e, para aporte ou resgate liquidado, grava no outbox persistente a entrega ao Management. Não consulta o status do produto na gestão.
-- `list_operations`: `GET /api/v1/operations`; período obrigatório por `trade_date`, filtros opcionais e histórico completo de precificações.
+- `list_operations`: `GET /api/v1/operations`; período obrigatório por `trade_date`, filtros opcionais e histórico completo de precificações. `policy_id` é sempre o UUID da apólice no Management, nunca o UUID local.
 - `expire_buy_reservations`: job que expira compras vencidas e libera estoque.
 - `reprice_operation`: comando interno que versiona preço, quantidade e movimentos.
 - `list_customer_positions`: `GET /api/v1/positions`; posição do cliente por período (uma linha por dia e apólice, com zero), com o preço do dia lido da gestão numa chamada por apólice (`DailyPriceReader.get_daily_prices`, nunca um dia por vez) e o valor exato (quantidade × preço, sem arredondar).
