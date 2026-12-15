@@ -97,7 +97,8 @@ zero quando não há nada.
 - A quantidade é a do **fim do dia (UTC)**: soma dos movimentos até a meia-noite, já com as
   reprecificações. `available_quantity` = `quantity` − `reserved_quantity`.
 - `position_id` é o id da posição do cliente naquela apólice; é o mesmo em todos os dias.
-- O preço de cada dia vem da gestão (seção abaixo); quando é o fallback, `is_default_price=true`.
+- O preço de cada dia vem da gestão, numa chamada só por apólice para o período inteiro (seção
+  abaixo); quando é o fallback, `is_default_price=true`.
 - `market_value` = `quantity` × `unit_price`, **exato**: 20 casas decimais, sem arredondar.
 - Cliente desconhecido: `404 customer_not_found`. Período invertido: `400 invalid_date_range`.
   Mais de 366 dias: `400 date_range_too_large`. Gestão sem preço ou fora do ar:
@@ -179,3 +180,12 @@ com `X-Api-Key`. `PRELIMINARY` e `FINAL` são aceitos e gravados em `OperationPr
 `is_default`. O fallback `10` pertence temporariamente ao Management e sempre chega marcado como
 `PRELIMINARY` e `is_default=true`; não há fallback silencioso para erro de rede ou contrato.
 `unit_price` chega como texto JSON com exatamente 12 casas decimais.
+
+Para a posição do cliente, o Shareholder pede o período inteiro de uma vez, uma chamada por apólice:
+
+`GET {MANAGEMENT_API_URL}/api/v1/policies/{product_code}/daily-prices?start_date=<início>&end_date=<fim>&currency=<moeda>`
+
+A resposta traz um preço por dia, com a mesma regra da consulta de um dia (inclusive o fallback).
+Faltar, sobrar ou repetir dia, moeda divergente ou preço inválido recusam a resposta inteira
+(`503 price_unavailable` na posição). Nunca peça um dia por vez para um período: um ano com três
+apólices virava ~1.100 chamadas.

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 
 class PolicyPriceStatus(StrEnum):
@@ -27,6 +27,19 @@ class PriceQuote:
 
 class PriceReader(Protocol):
     def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote: ...
+
+
+@runtime_checkable
+class DailyPriceReader(Protocol):
+    """Preço de cada dia de um período numa chamada só (o leitor real da gestão sabe fazer).
+
+    Devolve exatamente um preço por dia, de `start_date` a `end_date`. Quem consulta muitos dias
+    (a posição) deve usar isto: um dia por vez faz centenas de chamadas à gestão.
+    """
+
+    def get_daily_prices(
+        self, *, product_code: str, currency: str, start_date: date, end_date: date
+    ) -> dict[date, PriceQuote]: ...
 
 
 _reader: PriceReader | None = None

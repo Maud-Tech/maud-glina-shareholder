@@ -15,6 +15,14 @@ Modelo:
 
 ---
 
+## 2026-12-15 · operations · posição pede os preços numa chamada por apólice
+- **O que mudou:** a posição do cliente passa a pedir à gestão os preços do período inteiro de uma vez, uma chamada por apólice (`GET /policies/{code}/daily-prices`). Os valores devolvidos à Glina não mudam.
+- **Por quê:** antes era uma chamada por dia e por apólice: um ano com 3 apólices dava ~1.100 chamadas, o porteiro desistia em 5 s (503 para a Glina) e os 3 workers do passivo podiam ficar presos, travando operações.
+- **Pendente / atenção:**
+  - Publicar a gestão antes do passivo (rota nova lá).
+  - Porta nova `DailyPriceReader` em `operations/ports.py`; leitores que só sabem um dia (fakes de teste) caem no dia a dia. Os fakes `StaticPriceReader` e `AcceptancePriceReader` ganharam o período; nenhum teste existente foi alterado.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-14 · integration · entrega imediata com confirmação de boleta
 - **O que mudou:** após o commit da liquidação, o Shareholder tenta entregar o movimento imediatamente. Só marca `SENT` quando o Management responde `BOOKED`; `PENDING` conserva a causa e continua na fila sem consumir tentativas de transporte.
 - **Por quê:** o worker deve ser retaguarda, e uma requisição apenas recebida pelo Management não pode ser confundida com boleta criada.

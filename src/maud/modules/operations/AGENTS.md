@@ -27,7 +27,7 @@ se o preço era `PRELIMINARY` ou `FINAL` e se veio do fallback temporário da ge
 - `list_operations`: `GET /api/v1/operations`; período obrigatório por `trade_date`, filtros opcionais e histórico completo de precificações.
 - `expire_buy_reservations`: job que expira compras vencidas e libera estoque.
 - `reprice_operation`: comando interno que versiona preço, quantidade e movimentos.
-- `list_customer_positions`: `GET /api/v1/positions`; posição do cliente por período (uma linha por dia e apólice, com zero), com o preço do dia lido da gestão e o valor exato (quantidade × preço, sem arredondar).
+- `list_customer_positions`: `GET /api/v1/positions`; posição do cliente por período (uma linha por dia e apólice, com zero), com o preço do dia lido da gestão numa chamada por apólice (`DailyPriceReader.get_daily_prices`, nunca um dia por vez) e o valor exato (quantidade × preço, sem arredondar).
 - `get_product_open_items`: `GET /api/v1/products/{product_code}/open-items`; operações aguardando liquidação, posições de clientes e estoque da Glina, sempre as três (usado pela gestão antes de suspender; ADR 0012). Só cópia local, nunca chama a gestão.
 - `get_product_balance`: `GET /api/v1/products/{product_code}/balance`; saldo corrente emitido, da Glina, reservado e disponível para venda, sem alterar a projeção.
 

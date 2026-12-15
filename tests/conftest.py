@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -21,6 +21,15 @@ class AcceptancePriceReader:
         return PriceQuote(
             Decimal("10"), currency, on, PolicyPriceStatus.PRELIMINARY, is_default=True
         )
+
+    def get_daily_prices(
+        self, *, product_code: str, currency: str, start_date: date, end_date: date
+    ) -> dict[date, PriceQuote]:
+        days = (end_date - start_date).days + 1
+        return {
+            on: self.get_price(product_code=product_code, currency=currency, on=on)
+            for on in (start_date + timedelta(days=offset) for offset in range(days))
+        }
 
 
 @pytest.fixture(autouse=True)

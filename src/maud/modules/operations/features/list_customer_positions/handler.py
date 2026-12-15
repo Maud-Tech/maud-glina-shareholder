@@ -5,8 +5,10 @@ limitado a 366 dias; início e fim podem ser o mesmo dia. Toda apólice em que o
 movimento até o fim do período aparece em todos os dias, com zero quando não há nada.
 
 A quantidade de cada dia vem da soma dos movimentos até o fim do dia (UTC), então já inclui as
-reprecificações. O preço de cada dia vem da gestão pela porta `PriceReader` (o mesmo das
-operações); o valor é quantidade vezes preço, exato, com todas as casas.
+reprecificações. O preço de cada dia vem da gestão numa chamada só por apólice
+(`DailyPriceReader.get_daily_prices`), com a mesma regra da consulta de um dia; o valor é
+quantidade vezes preço, exato, com todas as casas. Nunca volte a pedir um dia por vez ao leitor
+real: um ano com 3 apólices viravam ~1.100 chamadas e o porteiro desistia em 5 s.
 
 Erros: cliente desconhecido → `NotFoundError` (`customer_not_found`); período inválido →
 `PositionQueryError`; gestão sem preço ou fora do ar → `PriceReadError`.
@@ -14,7 +16,7 @@ Erros: cliente desconhecido → `NotFoundError` (`customer_not_found`); período
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -29,7 +31,12 @@ from maud.modules.operations.domain.position import (
 )
 from maud.modules.operations.features.list_customer_positions.schemas import PositionListItem
 from maud.modules.operations.models import PositionBalance, PositionMovement
-from maud.modules.operations.ports import PriceReader, get_price_reader
+from maud.modules.operations.ports import (
+    DailyPriceReader,
+    PriceQuote,
+    PriceReader,
+    get_price_reader,
+)
 
 MAX_DATE_RANGE_DAYS = 366
 QUANTITY_PLACES = 8
@@ -74,14 +81,13 @@ def execute(
         PositionBalance.objects.filter(customer_id=customer.id).values_list("policy_id", "id")
     )
 
-    # 3. Montar dia a dia, com o preço da gestão para cada dia.
+    # 3. Montar dia a dia; os preços do período vêm numa chamada só por apólice.
     reader = price_reader or get_price_reader()
     items = []
     for policy_id, policy in sorted(policies.items(), key=lambda pair: pair[1].product_code):
+        quotes = _daily_quotes(reader, policy.product_code, policy.currency, query)
         for day in daily_quantities(deltas[policy_id], query.start_date, query.end_date):
-            quote = reader.get_price(
-                product_code=policy.product_code, currency=policy.currency, on=day.position_date
-            )
+            quote = quotes[day.position_date]
             items.append(
                 PositionListItem(
                     position_id=position_ids.get(policy_id),
@@ -104,6 +110,25 @@ def execute(
             )
     items.sort(key=lambda item: (item.position_date, item.product_code))
     return items
+
+
+def _daily_quotes(
+    reader: PriceReader, product_code: str, currency: str, query: ListCustomerPositionsQuery
+) -> dict[date, PriceQuote]:
+    """Preço de cada dia do período. O leitor real da gestão faz isso numa chamada; leitores que
+    só sabem um dia (fakes de teste) caem no dia a dia."""
+    if isinstance(reader, DailyPriceReader):
+        return reader.get_daily_prices(
+            product_code=product_code,
+            currency=currency,
+            start_date=query.start_date,
+            end_date=query.end_date,
+        )
+    days = (query.end_date - query.start_date).days + 1
+    return {
+        on: reader.get_price(product_code=product_code, currency=currency, on=on)
+        for on in (query.start_date + timedelta(days=offset) for offset in range(days))
+    }
 
 
 def _validate_date_range(start_date: date, end_date: date) -> None:

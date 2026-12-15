@@ -109,6 +109,76 @@ class ManagementPriceReader:
             raise PriceReadError(f"Management respondeu {status}")
         return map_price_response(body, product_code=product_code, currency=currency, on=on)
 
+    def get_daily_prices(
+        self, *, product_code: str, currency: str, start_date: date, end_date: date
+    ) -> dict[date, PriceQuote]:
+        query = urllib.parse.urlencode(
+            {
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+                "currency": currency,
+            }
+        )
+        code = urllib.parse.quote(product_code, safe="")
+        request = urllib.request.Request(
+            f"{self._base_url}/api/v1/policies/{code}/daily-prices?{query}",
+            headers={"Accept": "application/json", "X-Api-Key": self._api_key},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
+                body = response.read()
+                status = response.status
+        except urllib.error.HTTPError as error:
+            raise PriceReadError(f"Management respondeu {error.code}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise PriceReadError("Management indisponível") from error
+        if status != 200:
+            raise PriceReadError(f"Management respondeu {status}")
+        return map_daily_prices_response(
+            body,
+            product_code=product_code,
+            currency=currency,
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+
+def map_daily_prices_response(
+    body: bytes, *, product_code: str, currency: str, start_date: date, end_date: date
+) -> dict[date, PriceQuote]:
+    """Um preço por dia, sem faltar nem sobrar dia; qualquer divergência recusa tudo."""
+    try:
+        payload: Any = json.loads(body)
+        if not isinstance(payload, dict):
+            raise ValueError
+        if payload["product_code"] != product_code or payload["currency"] != currency:
+            raise PriceReadError("Resposta de preço divergente")
+        quotes: dict[date, PriceQuote] = {}
+        for item in payload["prices"]:
+            on = date.fromisoformat(item["on"])
+            reference_date = date.fromisoformat(item["reference_date"])
+            unit_price = Decimal(item["unit_price"])
+            status = PolicyPriceStatus(item["status"])
+            is_default = item["is_default"]
+            if (
+                on in quotes
+                or reference_date > on
+                or not unit_price.is_finite()
+                or unit_price <= 0
+                or not isinstance(is_default, bool)
+            ):
+                raise PriceReadError("Resposta de preço divergente")
+            quotes[on] = PriceQuote(unit_price, currency, reference_date, status, is_default)
+    except PriceReadError:
+        raise
+    except (KeyError, TypeError, ValueError, InvalidOperation, json.JSONDecodeError) as error:
+        raise PriceReadError("Resposta de preço inválida") from error
+    expected = (end_date - start_date).days + 1
+    if len(quotes) != expected or min(quotes) != start_date or max(quotes) != end_date:
+        raise PriceReadError("Resposta de preço sem todos os dias do período")
+    return quotes
+
 
 def map_price_response(body: bytes, *, product_code: str, currency: str, on: date) -> PriceQuote:
     try:

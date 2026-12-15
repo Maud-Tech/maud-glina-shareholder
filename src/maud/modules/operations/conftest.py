@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -30,6 +30,15 @@ class StaticPriceReader:
 
     def get_price(self, *, product_code: str, currency: str, on: date) -> PriceQuote:
         return PriceQuote(self.price, currency, on, self.status, self.is_default)
+
+    def get_daily_prices(
+        self, *, product_code: str, currency: str, start_date: date, end_date: date
+    ) -> dict[date, PriceQuote]:
+        days = (end_date - start_date).days + 1
+        return {
+            on: self.get_price(product_code=product_code, currency=currency, on=on)
+            for on in (start_date + timedelta(days=offset) for offset in range(days))
+        }
 
 
 class LocalPoliciesAcceptOperations:
