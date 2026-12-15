@@ -120,5 +120,6 @@ Fonte única: **`AGENTS.md`** (raiz e pastas) e **`.agents/`** (skills e hooks).
 ## Onde está o quê
 
 - Decisões já tomadas (não reabrir sem motivo): `docs/adr/`
+- Cache (Redis): só por `maud.shared.cache.cached`, com as regras da docstring e do [ADR 0013](docs/adr/0013-redis-cache-with-generation.md). Sempre pense se uma leitura pode usar cache, mas com cuidado: dado errado em operação é pior que lentidão. Nada usa cache ainda: o Redis fica pronto, e quem quiser cachear algo mostra antes ao humano por que não pode devolver dado errado.
 - Regras da API e dos eventos: `docs/contracts/README.md`; um arquivo por parceiro em `docs/contracts/`
 - OpenAPI gerado: `uv run python manage.py export_openapi_schema --api maud.config.api.api --indent 2 --output docs/contracts/openapi.json`

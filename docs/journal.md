@@ -15,6 +15,15 @@ Modelo:
 
 ---
 
+## 2026-12-15 · shared · cache em Redis invalidado por geração
+- **O que mudou:** Redis no compose (sem porta, com senha e ACL, sem disco) e `maud.shared.cache`: toda gravação no banco troca a geração depois do commit, então o cache nunca devolve dado de antes de uma gravação feita pelo app. Nada usa cache ainda; fica pronto para quando houver leitura que possa usar.
+- **Por quê:** pedido de cache por app; regra do humano: usar quando possível, sem nunca arriscar dado errado em operação ([ADR 0013](adr/0013-redis-cache-with-generation.md)).
+- **Pendente / atenção:**
+  - Servidor: `REDIS_PASSWORD` no `.env` (`openssl rand -hex 32`) antes do `docker compose up`; sem ela o compose recusa subir.
+  - SQL direto no banco: rodar `python manage.py clear_cache` depois (o compose já roda após o `migrate`).
+  - Mexeu em `shared/` e nas instruções dos agentes: avisar o time.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-15 · operations · posição pede os preços numa chamada por apólice
 - **O que mudou:** a posição do cliente passa a pedir à gestão os preços do período inteiro de uma vez, uma chamada por apólice (`GET /policies/{code}/daily-prices`). Os valores devolvidos à Glina não mudam.
 - **Por quê:** antes era uma chamada por dia e por apólice: um ano com 3 apólices dava ~1.100 chamadas, o porteiro desistia em 5 s (503 para a Glina) e os 3 workers do passivo podiam ficar presos, travando operações.

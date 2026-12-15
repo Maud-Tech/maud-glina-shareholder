@@ -50,6 +50,29 @@ WEBHOOK_SECRET = _env("WEBHOOK_SECRET")
 MANAGEMENT_API_URL = _env("MANAGEMENT_API_URL", "http://localhost:8002")
 MANAGEMENT_API_KEY = _env("MANAGEMENT_API_KEY", "dev-key" if DEBUG else "")
 MANAGEMENT_API_TIMEOUT_SECONDS = int(_env("MANAGEMENT_API_TIMEOUT_SECONDS", "5"))
+
+# Cache em Redis (ADR 0013; leia maud/shared/cache.py antes de cachear). Sem REDIS_URL, nada é
+# guardado: nunca use cache de memória do processo, que não vê a troca de geração dos outros.
+REDIS_URL = _env("REDIS_URL")
+CACHE_TTL_SECONDS = int(_env("CACHE_TTL_SECONDS", "300"))
+REDIS_RETRY_SECONDS = int(_env("REDIS_RETRY_SECONDS", "30"))
+CACHES = {
+    "default": (
+        {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "shareholder",
+            "TIMEOUT": CACHE_TTL_SECONDS,
+            "OPTIONS": {
+                "serializer": "maud.shared.cache.JsonSerializer",
+                "socket_connect_timeout": 1,
+                "socket_timeout": 1,
+            },
+        }
+        if REDIS_URL
+        else {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}
+    )
+}
 BUY_RESERVATION_DAYS = int(_env("BUY_RESERVATION_DAYS", "10"))
 
 INSTALLED_APPS = [

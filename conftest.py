@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 from django.test import Client, override_settings
@@ -17,3 +18,15 @@ def api(client: Client) -> Iterator[ApiClient]:
     """Cliente da API já autenticado com uma chave de teste."""
     with override_settings(MAUD_API_KEYS=[TEST_API_KEY]):
         yield ApiClient(client)
+
+
+@pytest.fixture(autouse=True)
+def no_cache(settings: Any) -> None:
+    """Testes não guardam cache (o banco de teste volta atrás sem trocar a geração).
+
+    Teste do cache liga um cache de memória por conta própria (`maud/shared/tests/test_cache.py`).
+    """
+    from maud.shared.cache import redis_state
+
+    settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+    redis_state.reset()

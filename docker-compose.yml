@@ -16,17 +16,47 @@ services:
       timeout: 3s
       retries: 30
 
+  # Cache (ADR 0017). Sem porta publicada: só a API e o Worker chegam nele, pela rede do compose.
+  # Sem disco (apaga ao reiniciar, de propósito), usuário "default" desligado, senha do .env e
+  # comandos perigosos (CONFIG, FLUSHALL, KEYS, DEBUG...) proibidos. A senha não aparece na
+  # linha de comando: vai para um arquivo de ACL em memória.
+  redis:
+    image: redis:7.4-alpine
+    user: redis
+    command:
+      - sh
+      - -c
+      - >-
+        printf 'user default off\nuser app on >%s ~* &* +@all -@dangerous\n' "$$REDIS_PASSWORD"
+        > /tmp/users.acl
+        && exec redis-server --aclfile /tmp/users.acl --save '' --appendonly no
+        --maxmemory 128mb --maxmemory-policy allkeys-lru
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env (openssl rand -hex 32)}
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   # Roda uma vez, antes da API e do Worker, com as migrations que vieram na imagem.
   migrate:
     build: .
-    command: python manage.py migrate --noinput
+    # Depois do migrate, invalida o cache: o banco pode ter mudado por fora do app.
+    command: sh -c 'python manage.py migrate --noinput && python manage.py clear_cache'
     env_file: .env
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
     restart: "no"
 
   api:
@@ -36,6 +66,7 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
     ports:
       - "8001:8000"
     depends_on:
@@ -51,6 +82,7 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_URL: redis://app:${REDIS_PASSWORD}@redis:6379/0
     depends_on:
       db:
         condition: service_healthy

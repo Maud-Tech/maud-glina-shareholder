@@ -19,3 +19,4 @@ As decisões 0001–0007 vêm do boilerplate e valem para todo projeto criado a 
 | 0010 | Chave primária sempre UUID, toda rota protegida e Swagger desde o começo | aceito |
 | 0011 | Preço versionado e saldos materializados para operações | aceito |
 | 0012 | A gestão consulta o passivo antes de suspender, encerrar ou vencer a apólice | aceito |
+| 0013 | Cache em Redis, invalidado por geração a cada gravação no banco | aceito |
