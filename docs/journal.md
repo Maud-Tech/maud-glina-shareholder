@@ -15,6 +15,15 @@ Modelo:
 
 ---
 
+## 2026-12-16 · operations · aportes e resgates do roteiro de teste de processamento
+- **O que mudou:** comando `scenario_capital_movements` cria e liquida, com o relógio parado no
+  dia, os aportes e resgates da Glina de um dia do roteiro de teste da gestão
+  (`local-test/scenario.json`). A entrega à gestão segue pelo outbox.
+- **Por quê:** teste de processamento gestão x mcore: aportes e resgates nascem no passivo e
+  precisam estar refletidos na gestão, num período passado (novembro de 2026).
+- **Pendente / atenção:** só para teste local; relógio parado não existe em produção.
+- **Autor:** Walter (+ IA)
+
 ## 2026-12-15 · operations · identidade pública da apólice unificada
 - **O que mudou:** `/operations.policy_id` passou a devolver o UUID da apólice no Management,
   igual a `/products.policy_id`; o UUID local do Shareholder deixou de vazar no contrato.
